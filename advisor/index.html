@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forever gear advisor</title>
+<meta name="claude:search" content="Gear upgrade planner for World of Warcraft: Forever. Paste a character export from the Forever Character Data Exporter addon and it ranks the next quests, dungeons and crafts that improve the character's gear, with quest chains, drop chances and stat weights per spec. Looks like a quest log with a paper doll of gear slots in Alliance blue or Horde red.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171c);--ink:light-dark(#16181d,#eceef2);--soft:light-dark(#5a606b,#a5acb8);--line:light-dark(#d9dce2,#333842);--panel:light-dark(#f3f4f6,#1f222a);--side:#1c4a94;--mark:light-dark(#1c4a94,#8fb6f5);--up:light-dark(#0b6b2e,#63d487);--q1:light-dark(#3b3f47,#e8e8e8);--q2:light-dark(#0b7a12,#3fe04a);--q3:light-dark(#0a5ac2,#6aaeff);--q4:light-dark(#8126c4,#c98bff);--q5:light-dark(#a84f00,#ff9c40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-side="2"]{--side:#8c1d18;--mark:light-dark(#8c1d18,#ff9a8f)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:28px}h3{font-size:21px}
+p{margin:0;max-width:68ch}a{color:var(--mark)}
+.band{padding-inline:max(16px,calc(50vw - 600px))}
+header{background:var(--side);color:#fff;padding-block:22px 26px}
+header .row{justify-content:space-between}
+header small{color:#ffffffd0;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+button,select,textarea,input{font:inherit;font-size:16px;color:inherit}
+button,select{min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:6px 14px;cursor:pointer}
+button.main{background:var(--side);border-color:var(--side);color:#fff;font-weight:600}
+header button,header select{background:#ffffff1f;border-color:#ffffff66;color:#fff}header option{color:#16181d;background:#fff}
+button.quiet{border-color:transparent;background:none;color:var(--soft);padding-inline:8px}
+button.quiet:hover{color:var(--ink);text-decoration:underline}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}header :focus-visible{outline-color:#fff}
+#doll{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin-top:20px}
+#doll button{display:block;text-align:left;padding:8px 10px;background:#00000033;border-color:transparent;line-height:1.25}
+#doll button:hover{background:#00000055}
+#doll span{display:block;font-size:14px;color:#ffffffc8}#doll b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#doll i{display:block;height:5px;border-radius:3px;background:#ffffff30;margin-top:7px}#doll i::before{content:"";display:block;height:100%;width:var(--w);background:#ffe27a;border-radius:3px}
+#paste{background:var(--panel);padding-block:24px 28px}
+#paste .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 40px;margin-top:14px}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:10px;font:14px/1.4 ui-monospace,Consolas,monospace;margin-block:6px 10px}
+ol{margin:6px 0 0;padding-left:22px}li+li{margin-top:8px}
+code{font:13px/1.45 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+code.big{display:block;padding:10px;margin-block:8px}
+#msg{min-height:1.5em;font-weight:600}
+main{padding-block:26px 60px}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px}
+nav button{flex:none;border:0;border-radius:0;background:none;color:var(--soft);font-weight:600;border-bottom:4px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--mark)}
+.tools{margin-bottom:16px;color:var(--soft);font-size:16px}.tools label{display:flex;gap:8px;align-items:center;min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--side)}
+article{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 20px;padding-block:18px;border-top:1px solid var(--line)}
+article:first-of-type{border-top:0}
+.gain{font:400 30px/1 Marcellus,Georgia,serif;color:var(--up)}.gain small{display:block;font:14px/1.3 "Source Sans 3",sans-serif;color:var(--soft);margin-top:5px}
+.meta{color:var(--soft);font-size:16px}.tag{color:var(--ink);font-weight:600}
+.loot{list-style:none;margin:10px 0 0;padding:0}.loot li{margin:0;padding:7px 0;border-top:1px dashed var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px}
+.loot div{font-size:15px;color:var(--soft)}.loot em{font-style:normal;text-align:right;color:var(--up);font-weight:600;white-space:nowrap}
+.loot a{font-weight:600;text-decoration:none}.loot a:hover{text-decoration:underline}
+.q0,.q1{color:var(--q1)}.q2{color:var(--q2)}.q3{color:var(--q3)}.q4{color:var(--q4)}.q5{color:var(--q5)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mark);min-height:32px;font-size:16px}
+.acts{margin-top:4px;margin-left:-8px}
+.note{background:var(--panel);border-radius:8px;padding:14px 18px;margin-bottom:18px}.note p+p{margin-top:6px}
+#slots section{padding-block:20px;border-top:1px solid var(--line)}
+#weights{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 16px;margin-top:10px}
+#weights label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+#weights input{width:76px;min-height:40px;border:1px solid var(--line);border-radius:5px;background:var(--bg);padding:4px 8px}
+footer{background:var(--panel);padding-block:24px 40px;color:var(--soft);font-size:15px}footer p+p{margin-top:8px}
+progress{width:min(420px,100%);accent-color:var(--side)}
+@media(max-width:560px){article{grid-template-columns:minmax(0,1fr)}.gain small{display:inline;margin-left:8px}#doll{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="row">
+    <div><h1 id="who">Forever gear advisor</h1><small id="sub">What to run next for better gear</small></div>
+    <div class="row">
+      <select id="pick-char" aria-label="Character"></select>
+      <select id="pick-spec" aria-label="Spec"></select>
+      <button id="open-paste" aria-expanded="false">Add or update a character</button>
+    </div>
+  </div>
+  <div id="doll"></div>
+</header>
+<section id="paste" class="band" hidden>
+  <h2>Paste from the game</h2>
+  <div class="two">
+    <div>
+      <label for="box">Paste any of the three exports here. The page works out which one it is.</label>
+      <textarea id="box" spellcheck="false" placeholder="--- Forever Character Data Exporter ..."></textarea>
+      <div class="row"><button class="main" id="read">Read export</button><button class="quiet" id="remove" hidden>Remove this character</button></div>
+      <p id="msg" role="status"></p>
+    </div>
+    <ol>
+      <li><b>Gear (needed).</b> Install the addon <a href="https://github.com/liamsmith86/ForeverCharacterDataExporter">Forever Character Data Exporter</a>, type <code>/chardata</code> and press Ctrl+C.</li>
+      <li><b>Bags and bank (optional).</b> Type <code>/chardata inventory</code> and copy that too, so better items you already carry are counted.</li>
+      <li><b>Finished quests (optional).</b> Paste this line in the game chat, press Ctrl+C in the small box that opens, then Escape. Without it, tick off finished quests here yourself.
+        <code class="big" id="macro"></code><button id="copy">Copy the line</button></li>
+    </ol>
+  </div>
+</section>
+<main class="band">
+  <div id="loading"><p>Loading items, quests and dungeons…</p><progress id="bar" max="2000000" value="0"></progress></div>
+  <div id="app" hidden>
+    <div id="notes"></div>
+    <nav role="tablist" id="tabs"></nav>
+    <div class="tools row">
+      <label>Plan up to <select id="ahead"></select></label>
+      <label><input type="checkbox" id="solo"> Solo quests only</label>
+      <label><input type="checkbox" id="pvp"> Include battleground quests</label>
+      <label id="zone-label">Zone <select id="zone"></select></label>
+    </div>
+    <div id="view"></div>
+  </div>
+</main>
+<footer class="band">
+  <p id="built"></p>
+  <p>Percentages compare total gear score, using stat weights for the spec. Procs, on-use effects, set bonuses and random suffixes are not scored. Drop chances are what players have seen so far, often from only a few kills, and don't count other group members rolling on the item.</p>
+  <p>Data: Danpiel's LibForeverLoot, LibForeverProfessions and LibForeverQuests (MIT), built from World of Warcraft: Forever's game data (names and game content © Blizzard Entertainment), EG Link data by Efficient Games (<a href="https://efficient.games">efficient.games</a>, CC BY 4.0, changed: combined, filtered, rounded) and AllTheThings (MIT). Item stats and most stat weights: <a href="https://github.com/wowsims/forever">WoWSims Forever</a> (MIT). Not affiliated with Blizzard Entertainment.</p>
+</footer>
+<script src="engine.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id), G = window.GearAdvisor, KEY = 'forever-gear-advisor';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const pct = (v) => '+' + (v >= 10 ? Math.round(v) : v.toFixed(1)) + '%';
+const wow = (kind, id) => `https://www.wowhead.com/forever/${kind}=${+id}`;
+const TABS = [['next', 'Next up'], ['quests', 'Quests'], ['dungeons', 'Dungeons'], ['slots', 'By slot'], ['weights', 'Stat weights']];
+const MACRO = '/run local e=CreateFrame("EditBox",nil,UIParent,"InputBoxTemplate")e:SetSize(300,30)e:SetPoint("CENTER")e:SetText("done "..table.concat(C_QuestLog.GetAllCompletedQuestIDs()," "))e:HighlightText()e:SetScript("OnEscapePressed",e.Hide)';
+let A, data, ctx, all, state = { chars: {}, now: '', ahead: 2, solo: false, pvp: false, tab: 'next' }, zone = '', shown = 30, focusSlot = '';
+try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+const me = () => state.chars[state.now];
+
+const statLine = (it) => {
+  const st = it.st || {}, out = [];
+  if (it.d) out.push(`${it.d[3]} dps`);
+  if (st.armor) out.push(`${st.armor} armor`);
+  if (st.sp && st.sp === st.heal) out.push(`${st.sp} spell power`);
+  for (const k in st) if (k !== 'armor' && !((k === 'sp' || k === 'heal') && st.sp === st.heal)) out.push(`${st[k]} ${G.STAT_NAMES[k] || k}`);
+  if (it.fx) out.push('has a special effect (not scored)');
+  if (it.rs) out.push('random suffix (not scored)');
+  return out.join(', ');
+};
+const itemLink = (it) => `<a class="q${it.q}" href="${wow('item', it.id)}">${esc(it.n)}</a>`;
+const wait = (it) => it.rl > ctx.level ? ` <span class="tag">needs level ${it.rl}</span>` : '';
+const lootRow = (g, extra = '') => `<li><span>${itemLink(g.it)}${wait(g.it)}</span><em>${pct(g.v / ctx.total * 100)}</em><div>${esc(G.SLOT_NAME[g.slot])}: ${esc(statLine(g.it))}. ${g.old ? `Replaces ${esc(g.old)}.` : 'Slot is empty.'}${extra}</div><button class="quiet" data-hide="i${g.it.id}">Not for me</button></li>`;
+const giver = (q) => { const g = q.g; if (!g) return 'quest giver not known yet';
+  return g.k === 'item' ? `starts from the item ${esc(g.n)}` : `${esc(g.n)}${g.p ? `, ${esc(g.p[0])} ${g.p[1]}, ${g.p[2]}` : g.i ? ', inside the dungeon' : ''}`; };
+const step = (q) => `<a href="${wow('quest', q.id)}">${esc(q.n)}</a> <span class="meta">(level ${q.l || '?'}, from level ${q.m || 1}; ${giver(q)})</span> <button class="quiet" data-done="${q.id}">Done</button>`;
+
+const chanceText = (b, c) => {
+  const who = b.k === 'trash' ? 'other enemies' : b.k === 'shared' ? 'several bosses' : esc(b.n) + (b.k === 'rare' ? ' (rare spawn)' : b.k === 'chest' ? ' (chest)' : '');
+  return `${who}, ${c ? `${c}%${b.seen ? ` in ${b.seen} kill${b.seen === 1 ? '' : 's'} seen` : ''}` : 'chance not known yet'}`;
+};
+function questCard(o) {
+  const q = o.q, tags = [o.group && 'Group quest', o.inside && 'Dungeon quest', q.k === 'pvp' && 'Battleground', o.level > ctx.level && `From level ${o.level}`].filter(Boolean);
+  return `<article><div class="gain">${pct(o.pct)}<small>gear score</small></div><div>
+    <h3><a href="${wow('quest', q.id)}">${esc(q.n)}</a></h3>
+    <p class="meta">Quest, level ${q.l || '?'}, ${esc(q.z || 'zone not known')}${tags.length ? '. <span class="tag">' + tags.join(', ') + '</span>' : ''}</p>
+    ${o.steps.length > 1 ? `<p class="meta">Chain of ${o.steps.length} quests. Start: <a href="${wow('quest', o.steps[0].id)}">${esc(o.steps[0].n)}</a>, ${giver(o.steps[0])}</p>` : `<p class="meta">Start: ${giver(q)}</p>`}
+    <ul class="loot">${o.gains.map((g) => lootRow(g)).join('')}</ul>
+    ${o.steps.length > 1 ? `<details><summary>All ${o.steps.length} quests in order</summary><ol>${o.steps.map((s) => `<li>${step(s)}</li>`).join('')}</ol></details>` : ''}
+    <div class="acts"><button class="quiet" data-done="${q.id}">Mark done</button><button class="quiet" data-hide="q${q.id}">Hide quest</button></div></div></article>`;
+}
+function dungeonCard(o) {
+  const d = o.d, L = ctx.level, fit = L < d.min ? `From level ${d.min}` : L > d.max ? 'Below your level' : 'Right for your level', top = o.drops.slice(0, 4), rest = o.drops.slice(4);
+  const row = (g) => lootRow(g, ` From ${chanceText(g.boss, g.chance)}.`);
+  return `<article><div class="gain">${pct(o.pct)}<small>expected per run${o.quests.length ? ', first time with its quests' : ''}</small></div><div>
+    <h3>${esc(d.n)}</h3>
+    <p class="meta">${d.k === 'raid' ? 'Raid' : 'Dungeon'}${d.size ? ` for ${d.size}` : ''}, level ${d.min === d.max ? d.min : d.min + '–' + d.max}, ${esc(d.w)}. <span class="tag">${o.enemy ? 'Inside an enemy city' : fit}</span></p>
+    ${top.length ? `<ul class="loot">${top.map(row).join('')}</ul>` : ''}
+    ${rest.length ? `<details><summary>${rest.length} more upgrade${rest.length > 1 ? 's' : ''} here</summary><ul class="loot">${rest.map(row).join('')}</ul></details>` : ''}
+    ${o.quests.length ? `<details><summary>${o.quests.length} quest${o.quests.length > 1 ? 's' : ''} here with upgrades</summary>${o.wings ? '<p class="meta">Some may belong to another wing of this place.</p>' : ''}<ol>${o.quests.map((x) => `<li>${step(x.q)}${x.steps.length > 1 ? `<br><span class="meta">Chain of ${x.steps.length}, start with ${esc(x.steps[0].n)}: ${giver(x.steps[0])}</span>` : ''}<ul class="loot">${x.gains.map((g) => lootRow(g)).join('')}</ul></li>`).join('')}</ol></details>` : ''}
+    <div class="acts"><button class="quiet" data-hide="d${esc(d.n)}">Hide this place</button></div></div></article>`;
+}
+const craftCard = (o) => `<article><div class="gain">${pct(o.pct)}<small>gear score</small></div><div><h3>Craft ${itemLink(o.gains[0].it)}</h3>
+  <p class="meta">${esc(o.prof)} ${o.skill}, which you have. Learned from a trainer.</p><ul class="loot">${lootRow(o.gains[0])}</ul></div></article>`;
+const card = (o) => o.kind === 'quest' ? questCard(o) : o.kind === 'dungeon' ? dungeonCard(o) : craftCard(o);
+const none = (t) => `<p class="note">${t}</p>`;
+
+const VIEWS = {
+  next: () => { const p = A.plan(ctx); return p.length ? '<p class="meta">In this order. Each step assumes you wear the quest and craft rewards from the steps above it.</p>' + p.map(card).join('') : none('Nothing in reach improves this gear. Raise the level limit, or untick solo quests.'); },
+  quests: () => { const l = all.quests.filter((o) => !zone || (o.q.z || 'Unknown') === zone); return l.length ? l.slice(0, shown).map(card).join('') + (l.length > shown ? `<button id="more">Show ${Math.min(30, l.length - shown)} more of ${l.length}</button>` : '') : none('No quests with upgrades here.'); },
+  dungeons: () => all.dungeons.length ? all.dungeons.map(card).join('') : none(state.solo ? 'Dungeons are off while “Solo quests only” is ticked.' : 'No dungeon in reach has an upgrade. Raise the level limit.'),
+  slots: () => { const by = A.bySlot(ctx, all);
+    const src = (s) => s.kind === 'quest' ? `Quest: <a href="${wow('quest', s.q.id)}">${esc(s.q.n)}</a>, ${esc(s.q.z || '')}${s.steps.length > 1 ? `, chain of ${s.steps.length}` : ''}` : s.kind === 'drop' ? `${esc(s.d.n)}: ${chanceText(s.boss, s.chance)}` : `Crafted: ${esc(s.prof)} ${s.skill}${s.own ? (s.trainer ? ', you can make it' : ', if you know the recipe') : s.gains[0].it.b === 1 ? '' : ', or buy it at the auction house'}`;
+    return `<div id="slots">${G.SLOTS.map(([k, n]) => `<section id="slot-${k}"><h3>${n}</h3><p class="meta">Now: ${ctx.eq[k] ? esc(ctx.eq[k].n) : 'empty'}</p>${by[k].length ? `<ul class="loot">${by[k].map((g) => lootRow(g, '<br>' + g.src.slice(0, 3).map(src).join('<br>'))).join('')}</ul>` : '<p class="meta">Nothing better in reach.</p>'}</section>`).join('')}</div>`; },
+  weights: () => { const names = { ...G.STAT_NAMES, mh: 'main hand dps', oh: 'off hand dps', rd: 'ranged dps' }, set = me().w?.[ctx.spec.id];
+    return `<div class="note"><p>${ctx.spec.basis === 'sim' ? `These come from WoWSims Forever's simulations for ${esc(ctx.spec.name)} at level 60.` : `WoWSims Forever has no weights for ${esc(ctx.spec.name)} yet, so these are estimates that follow published Forever stat priorities.`}${ctx.level < 58 ? ' While leveling, health, mana and weapon damage count more and hit and expertise less. That adjustment is an estimate.' : ''}</p><p>Change any number and the suggestions follow.</p>${set ? '<button id="reset">Back to the defaults</button>' : ''}</div>
+    <div id="weights">${Object.keys(names).filter((k) => k in ctx.w).map((k) => `<label>${names[k]}<input type="number" step="0.05" id="w-${k}" data-w="${k}" value="${+ctx.w[k].toFixed(3)}"></label>`).join('')}</div>`; },
+};
+
+function render() {
+  const c = me();
+  document.documentElement.dataset.side = c.char.side;
+  ctx = A.context(c.char, { spec: c.spec, bags: c.bags, done: c.done, hide: c.hide, ahead: state.ahead, solo: state.solo, pvp: state.pvp, w: c.w?.[c.spec] });
+  all = A.list(ctx);
+  $('who').textContent = c.char.name;
+  $('sub').textContent = `Level ${c.char.level} ${c.char.raceName} ${c.char.cls}${c.sample ? '. This is an example: add your own character.' : ''}`;
+  const names = Object.keys(state.chars);
+  $('pick-char').hidden = names.length < 2;
+  $('pick-char').innerHTML = names.map((n) => `<option value="${esc(n)}"${n === state.now ? ' selected' : ''}>${esc(state.chars[n].char.name)} (${state.chars[n].char.level})</option>`).join('');
+  $('pick-spec').innerHTML = A.specsOf(c.char.cls).map((s) => `<option value="${s.id}"${s.id === ctx.spec.id ? ' selected' : ''}>${s.name}</option>`).join('');
+  const by = A.bySlot(ctx, all, 1), top = Math.max(...Object.values(by).map((l) => l[0]?.v || 0), 1);
+  $('doll').innerHTML = G.SLOTS.map(([k, n]) => { const best = by[k][0]; return `<button data-slot="${k}"><span>${n}${best ? ', up to ' + pct(best.v / ctx.total * 100) : ''}</span><b>${ctx.eq[k] ? esc(ctx.eq[k].n) : 'Empty'}</b><i style="--w:${best ? Math.max(4, best.v / top * 100) : 0}%"></i></button>`; }).join('');
+  const lost = Object.values(ctx.eq).filter((e) => !e.known);
+  $('notes').innerHTML = [ctx.wearNow.length && `<p><b>Already in your bags or bank:</b> ${ctx.wearNow.map((w) => `${itemLink(w.item)} for ${G.SLOT_NAME[w.slot].toLowerCase()} (${pct(w.gain / ctx.total * 100)})`).join(', ')}. The suggestions assume you wear ${ctx.wearNow.length > 1 ? 'these' : 'it'}.</p>`,
+    lost.length && `<p>No stats found for ${lost.map((e) => esc(e.n)).join(', ')}, so ${lost.length > 1 ? 'those slots are' : 'that slot is'} left alone.</p>`,
+    !c.sample && !c.done.length && '<p>Quests you finished may still show up. Paste your finished quests, or mark them done.</p>',
+    c.hide.length && `<p>${c.hide.length} hidden. <button class="quiet" id="unhide">Show them again</button></p>`].filter(Boolean).map((x) => `<div class="note">${x}</div>`).join('');
+  $('tabs').innerHTML = TABS.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${n}${k === 'quests' ? ` (${all.quests.length})` : k === 'dungeons' ? ` (${all.dungeons.length})` : ''}</button>`).join('');
+  $('ahead').innerHTML = [0, 1, 2, 3, 5, 8].filter((n) => !n || c.char.level + n <= 60).map((n) => `<option value="${n}"${n === state.ahead ? ' selected' : ''}>level ${c.char.level + n}</option>`).join('');
+  $('solo').checked = state.solo; $('pvp').checked = state.pvp;
+  const zones = [...new Set(all.quests.map((o) => o.q.z || 'Unknown'))].sort();
+  if (!zones.includes(zone)) zone = '';
+  $('zone-label').hidden = state.tab !== 'quests';
+  $('zone').innerHTML = '<option value="">All zones</option>' + zones.map((z) => `<option${z === zone ? ' selected' : ''}>${esc(z)}</option>`).join('');
+  $('view').innerHTML = VIEWS[state.tab]();
+  $('remove').hidden = !!c.sample;
+  if (focusSlot) { $('slot-' + focusSlot)?.scrollIntoView({ block: 'start' }); focusSlot = ''; }
+}
+const update = () => { save(); render(); };
+
+function read() {
+  const text = $('box').value, kind = G.detect(text), say = (t) => { $('msg').textContent = t; };
+  if (!kind) return say('This does not look like one of the three exports. Copy the whole text, from the first line.');
+  if (kind === 'character') {
+    const char = G.parseCharacter(text);
+    if (!char) return say('The line with name, level and class is missing. Copy the whole text, from the first line.');
+    if (!Object.keys(char.gear).length) return say('No equipped items found. Press Refresh in the addon window and copy again.');
+    const id = `${char.name}|${char.cls}`, old = state.chars[id];
+    delete state.chars.sample;
+    state.chars[id] = { char, spec: old?.spec || A.guessSpec(char), bags: old?.bags || [], done: old?.done || [], hide: old?.hide || [], w: old?.w };
+    state.now = id; state.tab = 'next';
+    say(`Read ${char.name}: ${Object.keys(char.gear).length} equipped items.${/still loading/.test(text) ? ' Some items were still loading in the game: press Refresh there and copy again.' : ''}`);
+  } else {
+    if (me().sample) return say('Paste the gear export (/chardata) first, so I know which character this is for.');
+    if (kind === 'inventory') {
+      const inv = G.parseInventory(text), id = inv.who && `${inv.who.name}|${inv.who.cls}`;
+      if (id && !state.chars[id]) return say(`This is ${inv.who.name}'s inventory. Paste that character's gear export first.`);
+      if (id) state.now = id;
+      me().bags = inv.items.filter((i) => A.items.has(i.id));
+      say(`Read ${inv.items.length} different items, ${me().bags.length} of them gear.`);
+    } else {
+      me().done = [...new Set([...me().done, ...G.parseQuests(text)])];
+      say(`${me().done.length} finished quests noted for ${me().char.name}.`);
+    }
+  }
+  $('box').value = '';
+  update();
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset, c = me();
+  if (d.tab) { state.tab = d.tab; shown = 30; update(); }
+  else if (d.slot) { state.tab = 'slots'; focusSlot = d.slot; update(); }
+  else if (d.done) { c.done = [...new Set([...c.done, ...A.chain(ctx, +d.done).map((q) => q.id), +d.done])]; update(); }
+  else if (d.hide) { c.hide = [...c.hide, d.hide]; update(); }
+  else if (b.id === 'unhide') { c.hide = []; update(); }
+  else if (b.id === 'more') { shown += 30; render(); }
+  else if (b.id === 'reset') { delete c.w[ctx.spec.id]; update(); }
+  else if (b.id === 'read') read();
+  else if (b.id === 'remove') { delete state.chars[state.now]; if (!Object.keys(state.chars).length) addSample(); state.now = Object.keys(state.chars)[0]; update(); }
+  else if (b.id === 'open-paste') { const open = $('paste').hidden; $('paste').hidden = !open; b.setAttribute('aria-expanded', open); if (open) $('box').focus(); }
+  else if (b.id === 'copy') navigator.clipboard.writeText(MACRO).then(() => { b.textContent = 'Copied'; }, () => { getSelection().selectAllChildren($('macro')); b.textContent = 'Press Ctrl+C'; });
+});
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'pick-char') { state.now = t.value; zone = ''; update(); }
+  else if (t.id === 'pick-spec') { me().spec = t.value; update(); }
+  else if (t.id === 'ahead') { state.ahead = +t.value; update(); }
+  else if (t.id === 'solo' || t.id === 'pvp') { state[t.id] = t.checked; update(); }
+  else if (t.id === 'zone') { zone = t.value; shown = 30; render(); }
+  else if (t.dataset.w && t.value !== '') { const c = me(); ((c.w ||= {})[ctx.spec.id] ||= {})[t.dataset.w] = +t.value; save(); const id = t.id; render(); $(id)?.focus(); }
+});
+
+let sampleText = '';
+function addSample() { const char = G.parseCharacter(sampleText); state.chars.sample = { char, spec: A.guessSpec(char), bags: [], done: [], hide: [], sample: 1 }; }
+async function start(draft) {
+  $('macro').textContent = MACRO;
+  if (draft?.box) { $('box').value = draft.box; $('paste').hidden = false; }
+  window.claude?.hot?.snapshot(() => ({ box: $('box').value }));
+  try {
+    let got = 0;
+    const load = async (f) => {
+      const r = await fetch(f);
+      if (!r.ok) throw new Error(`${f}: ${r.status}`);
+      const reader = r.body.getReader(), parts = [];
+      for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); $('bar').value = got += value.length; }
+      return new Blob(parts).text();
+    };
+    const names = ['items', 'quests', 'dungeons', 'crafts', 'rules'];
+    const texts = await Promise.all([...names.map((n) => load(`data/${n}.json`)), load('sample.txt')]);
+    data = Object.fromEntries(names.map((n, i) => [n, JSON.parse(texts[i])])); sampleText = texts.at(-1);
+    A = G.createAdvisor(data);
+  } catch (err) { $('loading').innerHTML = `<p>The game data did not load (${esc(err.message)}). Reload the page to try again.</p>`; return; }
+  $('built').textContent = `Built from WoW Forever client ${data.rules.build}: ${data.items.length.toLocaleString('en')} items, ${data.quests.filter((q) => q.gear).length.toLocaleString('en')} quests with gear and ${data.dungeons.length} dungeons and raids. Content that is not in the game yet is left out.`;
+  if (!Object.keys(state.chars).length) { addSample(); $('paste').hidden = innerWidth < 900; }
+  if (!state.chars[state.now]) state.now = Object.keys(state.chars)[0];
+  $('open-paste').setAttribute('aria-expanded', !$('paste').hidden);
+  $('loading').hidden = true; $('app').hidden = false;
+  render();
+}
+const hot = window.claude?.hot;
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+--- Forever Character Data Exporter v1.0.0, 2026-12-26 16:00, client 1.60.1 (interface 16001) ---
+
+== CHARACTER ==
+Brannoc - level 24 Dwarf Warrior (Alliance)
+Gold: 3g 20s 5c
+Zone: Westfall - Sentinel Hill
+
+== TALENTS ==
+Points per tree: Arms 5 / Fury 0 / Protection 10
+
+== STATS (including buffs) ==
+Attributes: Strength 40
+
+== EQUIPPED GEAR ==
+Head: (empty)
+Neck: (empty)
+Shoulder: Double-Stitched Woolen Shoulders [ilvl 22, Uncommon, item 4314]
+    Mail | 100 Armor
+Back: Bright Cloak [ilvl 23, Uncommon, item 6381]
+    Mail | 100 Armor
+Chest: Toughened Leather Armor [ilvl 24, Uncommon, item 2314]
+    Mail | 100 Armor
+Wrist: Forest Leather Bracers [ilvl 24, Uncommon, item 3202]
+    Mail | 100 Armor
+Hands: Foreman's Gloves [ilvl 20, Uncommon, item 2167]
+    Mail | 100 Armor
+Waist: Ruffian Belt [ilvl 24, Uncommon, item 5975]
+    Mail | 100 Armor
+Legs: Prospector's Woolies [ilvl 21, Uncommon, item 14565]
+    Mail | 100 Armor
+Feet: Gray Leather Boots [ilvl 20, Uncommon, item 2315]
+    Mail | 100 Armor
+Finger 1: The 1 Ring [ilvl 15, Uncommon, item 8350]
+    Mail | 100 Armor
+Finger 2: Ring of the Moon [ilvl 21, Uncommon, item 12052]
+    Mail | 100 Armor
+Trinket 1: (empty)
+Trinket 2: (empty)
+Main hand: Gnoll Skull Basher [ilvl 19, Uncommon, item 1440]
+    Mail | 100 Armor
+Off hand: Prospector's Buckler [ilvl 21, Uncommon, item 15893]
+    Mail | 100 Armor
+Ranged / relic: Fine Longbow [ilvl 19, Uncommon, item 11304]
+    Mail | 100 Armor
+
+== SKILLS ==
+Professions: Mining 110/150, Blacksmithing 115/150

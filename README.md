@@ -36,6 +36,24 @@ Open the [Armory](https://gblaku.github.io/wow-forever-kb/):
 Items marked **Classic data** are still hidden in the Forever client. Their stats come from Classic
 and may change.
 
+### Gear advisor
+
+[`advisor/`](advisor/) is a page that reads a character export from the
+[Forever Character Data Exporter](https://github.com/liamsmith86/ForeverCharacterDataExporter) addon and
+ranks the next quests, dungeons and crafts by how much they improve that character's gear. It uses Forever's
+own data instead of the Classic tables above: item stats and most stat weights from
+[WoWSims Forever](https://github.com/wowsims/forever) (MIT), loot, quests and recipes from
+[foreverdata](https://github.com/Danpiel/foreverdata) (MIT; partly EG Link data by
+[Efficient Games](https://efficient.games), CC BY 4.0, changed: combined, filtered, rounded).
+
+```bash
+python advisor/build_advisor.py             # downloads the sources, writes advisor/data/
+node advisor/test_engine.js                 # checks the suggestions
+python -m http.server -d advisor            # then open http://localhost:8000
+```
+
+When a new content phase opens, raise `PHASE` in `build_advisor.py`. Weights are in `advisor/weights.json`.
+
 ## For AI assistants
 
 [`llms.txt`](https://gblaku.github.io/wow-forever-kb/llms.txt) is the entry point. It explains the
