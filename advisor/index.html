@@ -70,6 +70,7 @@ th{font-weight:600;color:var(--soft);font-size:15px;border-top:0}th:first-child,
 footer{background:var(--panel);padding-block:24px 40px;color:var(--soft);font-size:15px}footer p+p{margin-top:8px}
 progress{width:min(420px,100%);accent-color:var(--side)}
 @media(max-width:560px){article{grid-template-columns:minmax(0,1fr)}.gain small{display:inline;margin-left:8px}#doll{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.specs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}.specs [aria-pressed=true]{background:var(--side);border-color:var(--side);color:#fff}
 .turns li b{font-weight:600}.turns li span{color:var(--soft)}
 </style>
 </head>
@@ -134,7 +135,7 @@ const pct = (v) => '+' + (v >= 10 ? Math.round(v) : v.toFixed(1)) + '%';
 const wow = (kind, id) => `https://www.wowhead.com/forever/${kind}=${+id}`;
 const TABS = [['next', 'Next up'], ['profs', 'Professions'], ['spells', 'Spells'], ['rotation', 'Rotation'], ['quests', 'Quests'], ['dungeons', 'Dungeons'], ['slots', 'By slot'], ['weights', 'Stat weights']];
 const MACRO = '/run local e=CreateFrame("EditBox",nil,UIParent,"InputBoxTemplate")e:SetSize(300,30)e:SetPoint("CENTER")e:SetText("done "..table.concat(C_QuestLog.GetAllCompletedQuestIDs()," "))e:HighlightText()e:SetScript("OnEscapePressed",e.Hide)';
-let A, B, R, data, ctx, all, state = { chars: {}, now: '', ahead: 2, solo: false, pvp: false, tab: 'next' }, zone = '', shown = 30, focusSlot = '', focusProf = '';
+let A, B, R, spec, data, ctx, all, state = { chars: {}, now: '', ahead: 2, solo: false, pvp: false, tab: 'next' }, zone = '', shown = 30, focusSlot = '', focusProf = '';
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 const me = () => state.chars[state.now];
@@ -236,6 +237,28 @@ function healTable(size) {
 const trainer = (sp) => sp.trainers[0] ? `<p class="meta">${esc(me().char.cls)} trainer: ${sp.trainers.slice(0, 2).map(place).join('; ')}</p>` : '';
 const spellList = (l) => `<ul>${l.map((s) => `<li>${spellName(s)} <span class="meta">${s.cost ? coins(s.cost) : ''}${s.level < me().char.level ? `, from level ${s.level}` : ''}</span></li>`).join('')}</ul>`;
 
+/* The character's spec and how it is known: from talents, from talent spells, picked by the player, or not at all.
+   A pick holds until the talents point to another spec than they did when it was made. */
+function specOf(c) {
+  const talents = Object.values(c.char.trees).some((n) => n > 0), found = talents ? A.guessSpec(c.char) : B.specFromSpells(c.char.cls, c.spells);
+  if (c.spec) { // saved by an older version of the page, which stored its own guess the same way as a pick
+    // talents win over it, except for the specs that share another's talent tree
+    const s = A.specsOf(c.char.cls).find((x) => x.id === c.spec);
+    if (s && s.id !== found && (talents ? !s.tree : s.id !== A.guessSpec(c.char))) c.pick = { id: s.id, found };
+    delete c.spec;
+  }
+  if (c.pick && c.pick.found && found && c.pick.found !== found) delete c.pick;
+  return { id: c.pick?.id || found || null, found, by: c.pick ? 'pick' : talents ? 'talents' : found ? 'spells' : '' };
+}
+const specName = (id) => A.specsOf(me().char.cls).find((s) => s.id === id)?.name;
+const specButtons = () => `<div class="specs">${A.specsOf(me().char.cls).map((s) => `<button data-spec="${s.id}" aria-pressed="${s.id === spec.id}">${esc(s.name)}</button>`).join('')}</div>`;
+function specWhy() {
+  const pts = Object.entries(me().char.trees).filter(([, n]) => n).map(([n, k]) => `${esc(n)} ${k}`).join(', ');
+  if (spec.by === 'talents') return `From your talents: ${pts}.`;
+  if (spec.by === 'spells') return 'Worked out from your talent spells.';
+  return `Your choice.${spec.found && spec.found !== spec.id ? ` Your ${pts ? `talents (${pts})` : 'spells'} point to ${esc(specName(spec.found))}.` : ''}`;
+}
+
 /* Professions and spells of the shown character */
 function progress(c) {
   const stock = new Map(c.stock || []), gain = (id) => { const it = A.items.get(id); if (!hasGear() || !it || !A.usable(ctx, it, ctx.level + ctx.ahead)) return 0; const g = A.gain(ctx, it); return g ? g.v / ctx.total * 100 : 0; };
@@ -265,13 +288,14 @@ const VIEWS = {
       ${heals.length ? `<section class="block"><h2>Healing per mana</h2><p class="meta">From your own tooltips, before critical heals. “About” marks lower ranks, worked out from the rank you have. Heals over time count in full.</p>${healTable()}</section>` : ''}
       ${sp.steps.length ? `<section class="block"><h2>Coming up</h2>${sp.steps.map((s) => `<h3 style="margin-top:14px">Level ${s.level}</h3><p class="meta">${coins(s.list.reduce((a, x) => a + x.cost, 0))} in all</p>${spellList(s.list)}`).join('')}${sp.now.length ? '' : trainer(sp)}</section>` : ''}`; },
   rotation: () => {
+    if (!spec.id) return `<section class="block"><h2>Which spec do you play?</h2><p>Your ${esc(me().char.cls.toLowerCase())}'s talents are not known, so pick one here. Or paste <code>/chardata</code>, which has your talents.</p>${specButtons()}</section>`;
     const c = me(), r = B.rotation(c.char, ctx.spec.id, c.spells), best = R.heals[0];
     const list = (l) => `<ol class="turns">${l.map((s) => `<li><b>${spellName(s)}</b> <span>${esc(s.w)}${s.own ? ' (our addition, not in the guide)' : ''}</span></li>`).join('')}</ol>`;
     const part = (t, l, empty) => `<section class="block"><h2>${t}</h2>${l.length ? list(l) : `<p class="meta">${empty}</p>`}</section>`;
     const more = (l) => l.map((s) => `<li>${spellName(s)}${s.level > c.char.level ? ` <span class="meta">level ${s.level}</span>` : ''}: ${esc(s.w)}</li>`).join('');
     const heal = r.heals ? part('Healing a group', r.heal, 'No healing spells known yet.') + (best ? `<p class="meta">Most healing per mana: ${spellName(best)}, ${best.per.toFixed(1)} per mana.</p>` : '') : '';
     return `${c.spells ? '' : ask('spells', `This uses what a trainer offers up to level ${c.char.level}, without talents. Paste your spells to fit it to what you have.`)}
-      <p class="meta">For ${esc(ctx.spec.name)}; change the spec at the top. Use the first spell in the list that is ready and fits.</p>
+      ${specButtons()}<p class="meta">${specWhy()} Use the first spell in the list that is ready and fits.</p>
       ${r.note ? `<p>${esc(r.note)}</p>` : ''}
       ${r.before.length ? part('Before the fight', r.before) : ''}
       ${part('One enemy', r.single, 'Nothing from the guide yet at this level. Use your basic attacks.')}
@@ -295,7 +319,8 @@ const VIEWS = {
 function render() {
   const c = me();
   document.documentElement.dataset.side = c.char.side;
-  ctx = A.context(c.char, { spec: c.spec, bags: c.bags, done: c.done, hide: c.hide, ahead: state.ahead, solo: state.solo, pvp: state.pvp, w: c.w?.[c.spec],
+  spec = specOf(c);
+  ctx = A.context(c.char, { spec: spec.id, bags: c.bags, done: c.done, hide: c.hide, ahead: state.ahead, solo: state.solo, pvp: state.pvp, w: spec.id ? c.w?.[spec.id] : undefined,
     recipes: Object.fromEntries(Object.entries(c.recipes || {}).map(([k, v]) => [k, v.names.map((x) => x.split(': ')[0])])) });
   const geared = hasGear(), GEAR = ['quests', 'dungeons', 'slots'];
   all = geared ? A.list(ctx) : { quests: [], dungeons: [], crafts: [] };
@@ -305,12 +330,13 @@ function render() {
   const names = Object.keys(state.chars);
   $('pick-char').hidden = names.length < 2;
   $('pick-char').innerHTML = names.map((n) => `<option value="${esc(n)}"${n === state.now ? ' selected' : ''}>${esc(state.chars[n].char.name)} (${state.chars[n].char.level})</option>`).join('');
-  $('pick-spec').innerHTML = A.specsOf(c.char.cls).map((s) => `<option value="${s.id}"${s.id === ctx.spec.id ? ' selected' : ''}>${s.name}</option>`).join('');
+  $('pick-spec').innerHTML = (spec.id ? '' : '<option value="" selected>Pick your spec</option>') + A.specsOf(c.char.cls).map((s) => `<option value="${s.id}"${s.id === spec.id ? ' selected' : ''}>${s.name}</option>`).join('');
   const by = A.bySlot(ctx, all, 1), top = Math.max(...Object.values(by).map((l) => l[0]?.v || 0), 1);
   $('doll').hidden = !geared; $('tools').hidden = !geared || ![...GEAR, 'next'].includes(state.tab);
   $('doll').innerHTML = G.SLOTS.map(([k, n]) => { const best = by[k][0]; return `<button data-slot="${k}"><span>${n}${best ? ', up to ' + pct(best.v / ctx.total * 100) : ''}</span><b>${ctx.eq[k] ? esc(ctx.eq[k].n) : 'Empty'}</b><i style="--w:${best ? Math.max(4, best.v / top * 100) : 0}%"></i></button>`; }).join('');
   const lost = Object.values(ctx.eq).filter((e) => !e.known);
-  $('notes').innerHTML = [ctx.wearNow.length && `<p><b>Already in your bags or bank:</b> ${ctx.wearNow.map((w) => `${itemLink(w.item)} for ${G.SLOT_NAME[w.slot].toLowerCase()}${w.also ? ` with ${w.also.item ? itemLink(w.also.item) : esc(w.also.n)} in the ${G.SLOT_NAME[w.also.slot].toLowerCase()}` : ''} (${pct(w.gain / ctx.total * 100)})`).join(', ')}. The suggestions assume you wear ${ctx.wearNow.length > 1 || ctx.wearNow[0].also ? 'these' : 'it'}.</p>`,
+  $('notes').innerHTML = [!spec.id && `<p>Your talents are not known, so the gear is scored for ${esc(ctx.spec.name)}. Pick your spec at the top.</p>`,
+    ctx.wearNow.length && `<p><b>Already in your bags or bank:</b> ${ctx.wearNow.map((w) => `${itemLink(w.item)} for ${G.SLOT_NAME[w.slot].toLowerCase()}${w.also ? ` with ${w.also.item ? itemLink(w.also.item) : esc(w.also.n)} in the ${G.SLOT_NAME[w.also.slot].toLowerCase()}` : ''} (${pct(w.gain / ctx.total * 100)})`).join(', ')}. The suggestions assume you wear ${ctx.wearNow.length > 1 || ctx.wearNow[0].also ? 'these' : 'it'}.</p>`,
     ctx.unfit?.length && `<p>${esc(ctx.unfit.join(' and '))} ${ctx.unfit.length > 1 ? 'are' : 'is'} equipped but not counted for ${esc(ctx.spec.name)}, because this spec doesn't fight with ${ctx.unfit.length > 1 ? 'them' : 'it'}.</p>`,
     lost.length && `<p>No stats found for ${lost.map((e) => esc(e.n)).join(', ')}, so ${lost.length > 1 ? 'those slots are' : 'that slot is'} left alone.</p>`,
     geared && !c.sample && !c.done.length && '<p>Quests you finished may still show up. Paste your finished quests, or mark them done.</p>',
@@ -353,10 +379,9 @@ function take(text) {
   if (kind === 'character') {
     const char = G.parseCharacter(text), n = Object.keys(char.gear).length;
     if (!n) throw 'No equipped items found. Press Refresh in the addon window and copy again.';
-    const c = charFor(who), first = !Object.keys(c.char.gear).length;
-    c.char = char;
-    if (first || !c.spec) c.spec = A.guessSpec(char);
-    return `${n} equipped items and ${Object.keys(char.skills).length} skills.${loading}`;
+    const c = charFor(who), read = Object.keys(char.trees).length;
+    c.char = read ? char : { ...char, trees: c.char.trees };
+    return `${n} equipped items and ${Object.keys(char.skills).length} skills.${read ? '' : ' Talents are not in it: open the talent window once in the game, press Refresh and copy again.'}${loading}`;
   }
   if (kind === 'inventory') {
     const inv = G.parseInventory(text), c = charFor(who), stock = new Map();
@@ -396,6 +421,7 @@ document.addEventListener('click', (e) => {
   else if (d.paste) { $('paste').hidden = false; $('open-paste').setAttribute('aria-expanded', true); $('paste').scrollIntoView(); $('box').focus(); }
   else if (d.slot) { state.tab = 'slots'; focusSlot = d.slot; update(); }
   else if (d.done) { c.done = [...new Set([...c.done, ...A.chain(ctx, +d.done).map((q) => q.id), +d.done])]; update(); }
+  else if (d.spec) { c.pick = { id: d.spec, found: spec.found }; update(); }
   else if (d.hide) { c.hide = [...c.hide, d.hide]; update(); }
   else if (b.id === 'unhide') { c.hide = []; update(); }
   else if (b.id === 'more') { shown += 30; render(); }
@@ -408,7 +434,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', (e) => {
   const t = e.target;
   if (t.id === 'pick-char') { state.now = t.value; zone = ''; update(); }
-  else if (t.id === 'pick-spec') { me().spec = t.value; update(); }
+  else if (t.id === 'pick-spec') { if (t.value) me().pick = { id: t.value, found: spec.found }; update(); }
   else if (t.id === 'ahead') { state.ahead = +t.value; update(); }
   else if (t.id === 'solo' || t.id === 'pvp') { state[t.id] = t.checked; update(); }
   else if (t.id === 'zone') { zone = t.value; shown = 30; render(); }

@@ -81,6 +81,16 @@
     }
 
     // ---- rotations
+    /* The spec whose talent spells the character knows, or null when the spells don't tell */
+    function specFromSpells(cls, known) {
+      const { guides, needs } = data.spells.rotations, have = new Set((known || []).map((s) => s.n));
+      const score = Object.entries(guides[cls]).filter(([id]) => id !== 'melee').map(([id, g]) => {
+        const own = new Set([g.before, g.single, g.multi, g.heal].flatMap((l) => l || []).map((e) => e.s).filter((n) => !needs[cls][n][1] && have.has(n)));
+        return [id, own.size];
+      }).sort((a, b) => b[1] - a[1]);
+      return score[0][1] > score[1][1] ? score[0][0] : null;
+    }
+
     /* The guide's priority lists for a spec, cut down to what the character can cast.
        Without a spell export the trainer levels decide, and talents stay out. */
     function rotation(char, spec, known) {
@@ -218,7 +228,7 @@
       return out;
     }
 
-    return { spells, heals, rotation, profession, professionsOf, items, profs, chance, worth };
+    return { spells, heals, rotation, specFromSpells, profession, professionsOf, items, profs, chance, worth };
   }
 
   const api = { parseRecipes, parseSpells, healOf, createProgress };

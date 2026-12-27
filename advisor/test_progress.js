@@ -54,6 +54,10 @@ const turn = pro.rotation(who, 'holy', known), names = (l) => l.map((s) => s.n);
 assert.deepEqual(names(turn.single), ['Holy Fire', 'Smite', 'Mind Blast', 'Shadow Word: Pain', 'Shoot']);
 assert(names(turn.heal).includes('Heal') && !names(turn.heal).includes('Greater Heal'));
 assert(names(turn.later).includes('Prayer of Healing') && turn.train.length === 0);
+// the spec is only read from spells when they tell: a priest with trainer spells alone could be any of the three
+const knows = (cls, ...l) => pro.specFromSpells(cls, l.map((n) => ({ n })));
+assert.equal(pro.specFromSpells('Priest', known), null);
+assert.deepEqual([knows('Priest', 'Mind Flay'), knows('Priest', 'Penance', 'Holy Nova'), knows('Warrior', 'Mortal Strike'), knows('Rogue', 'Mutilate'), knows('Hunter', 'Strider Kick')], ['shadow', 'disc', 'arms', 'assa', 'sv']);
 let lists = 0;
 for (const [cls, specs] of Object.entries(data.spells.rotations.guides)) for (const spec of Object.keys(specs)) for (let level = 1; level <= 60; level++) {
   const char = { ...who, cls, level }, out = pro.rotation(char, spec), needs = data.spells.rotations.needs[cls];
