@@ -1,4 +1,4 @@
---- Forever Character Data Exporter v1.0.0, 2026-12-26 16:00, client 1.60.1 (interface 16001) ---
+--- Forever Character Data Exporter v1.4.0, 2026-12-26 16:00, client 1.60.1 (interface 16001) ---
 
 == CHARACTER ==
 Brannoc - level 24 Dwarf Warrior (Alliance)
@@ -45,3 +45,63 @@ Ranged / relic: Fine Longbow [ilvl 19, Uncommon, item 11304]
 
 == SKILLS ==
 Professions: Mining 110/150, Blacksmithing 115/150
+
+--- Forever Character Data Exporter v1.4.0, 2026-12-26 16:00, client 1.60.1 (interface 16001) ---
+
+== CHARACTER ==
+Brannoc - level 24 Dwarf Warrior (Alliance)
+
+== KNOWN RECIPES ==
+
+Blacksmithing 115/150 - 6 recipes known (recorded 2026-12-26 15:58)
+[Other]
+- Coarse Grinding Stone
+- Coarse Sharpening Stone
+- Copper Chain Belt
+- Rough Bronze Leggings
+- Rough Grinding Stone
+- Runed Copper Belt
+
+--- Forever Character Data Exporter v1.4.0, 2026-12-26 16:00, client 1.60.1 (interface 16001) ---
+
+== CHARACTER ==
+Brannoc - level 24 Dwarf Warrior (Alliance)
+Gold: 3g 20s 5c
+
+== BAGS ==
+4 of 48 slots used
+[Trade Goods]
+- Bronze Bar x20 [Common, item 2841]
+- Bronze Bar x14 [Common, item 2841]
+- Coarse Stone x18 [Common, item 2836]
+- Copper Ore x20 [Common, item 2770]
+
+== BANK ==
+(your bank not recorded yet - open it once, then Refresh)
+
+--- Forever Character Data Exporter v1.4.0, 2026-12-26 16:00, client 1.60.1 (interface 16001) ---
+
+== CHARACTER ==
+Brannoc - level 24 Dwarf Warrior (Alliance)
+
+== LEARNED SPELLS ==
+[Warrior]
+- Battle Shout [Rank 2, spell 5242]
+- Bloodrage [spell 2687]
+- Charge [Rank 1, spell 100]
+- Cleave [Rank 1, spell 845]
+- Demoralizing Shout [Rank 1, spell 1160]
+- Disarm [spell 676]
+- Hamstring [Rank 1, spell 1715]
+- Heroic Strike [Rank 3, spell 285]
+- Mocking Blow [Rank 1, spell 694]
+- Overpower [Rank 1, spell 7384]
+- Rend [Rank 3, spell 6547]
+- Retaliation [spell 20230]
+- Revenge [Rank 1, spell 6572]
+- Shield Bash [Rank 1, spell 72]
+- Shield Block [spell 2565]
+- Slam [Rank 1, spell 1240193]
+- Tactical Mastery [spell 1310185]
+- Thunder Clap [Rank 2, spell 8198]
+- Victory Rush [spell 402927]

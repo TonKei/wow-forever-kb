@@ -22,10 +22,12 @@
   const LEVELING = 58; // below this the leveling weights apply
 
   // ---------------------------------------------------------------- reading the exports
-  /* Which of the three pastes this is: 'character', 'inventory', 'quests' or null */
+  /* Which paste this is: 'character', 'inventory', 'spells', 'recipes', 'quests' or null */
   function detect(text) {
     if (/^== EQUIPPED GEAR ==/m.test(text)) return 'character';
     if (/^== BAGS ==/m.test(text)) return 'inventory';
+    if (/^== LEARNED SPELLS ==/m.test(text)) return 'spells';
+    if (/^== KNOWN RECIPES ==/m.test(text)) return 'recipes';
     if (/^\s*done(\s+\d+)*\s*$/i.test(text) || /^[\s,;]*\d+([\s,;]+\d+)+[\s,;]*$/.test(text)) return 'quests';
     return null;
   }
@@ -58,7 +60,8 @@
     const id = m[2].match(/\bitem (\d+)/);
     if (!id) return null;
     const il = m[2].match(/ilvl (\d+)/);
-    return { id: +id[1], n: m[1].trim(), il: il ? +il[1] : 0, tip: next && /^\s{2,}\S/.test(next) ? next.trim() : '' };
+    const count = line.match(/ x(\d+) \[[^\]]*\]\s*$/);
+    return { id: +id[1], n: m[1].trim(), c: count ? +count[1] : 1, il: il ? +il[1] : 0, tip: next && /^\s{2,}\S/.test(next) ? next.trim() : '' };
   }
 
   function section(lines, title) {
@@ -71,7 +74,7 @@
   function parseCharacter(text) {
     const lines = text.replace(/\r/g, '').split('\n'), who = parseWho(text);
     if (!who) return null;
-    const char = { ...who, gear: {}, trees: {}, skills: {} };
+    const char = { ...who, gear: {}, trees: {}, skills: {}, caps: {} };
     const pts = text.match(/^Points per tree: (.*)$/m);
     if (pts) for (const part of pts[1].split(' / ')) { const m = part.match(/^(.*) (\d+)$/); if (m) char.trees[m[1]] = +m[2]; }
     const gear = section(lines, 'EQUIPPED GEAR');
@@ -81,7 +84,7 @@
       const it = parseItemLine(m[2], gear[i + 1]);
       if (it) char.gear[SLOT_KEY[m[1]]] = it;
     });
-    for (const line of section(lines, 'SKILLS')) for (const m of line.replace(/^[^:]*: /, '').matchAll(/([A-Z][A-Za-z' -]*?) (\d+)\/(\d+)/g)) char.skills[m[1]] = +m[2];
+    for (const line of section(lines, 'SKILLS')) for (const m of line.replace(/^[^:]*: /, '').matchAll(/([A-Z][A-Za-z' -]*?) (\d+)\/(\d+)/g)) { char.skills[m[1]] = +m[2]; char.caps[m[1]] = +m[3]; }
     return char;
   }
 
@@ -94,6 +97,9 @@
     });
     return { who: parseWho(text), items };
   }
+
+  /* Several exports pasted at once, one after another */
+  const split = (text) => text.replace(/\r/g, '').split(/^(?=--- Forever Character Data Exporter)/m).filter((t) => t.trim());
 
   const parseQuests = (text) => [...new Set((text.match(/\d+/g) || []).map(Number))];
 
@@ -128,7 +134,7 @@
       const spec = specsOf(char.cls).find((s) => s.id === opt.spec) || specsOf(char.cls).find((s) => s.id === guessSpec(char));
       const ctx = { char, spec, level: char.level, side: char.side, cls: CLASSES[char.cls], rule: rules[char.cls],
         ahead: opt.ahead ?? 2, w: { ...weightsFor(spec, char.level), ...opt.w }, done: new Set(opt.done || []), hide: new Set(opt.hide || []),
-        pvp: !!opt.pvp, solo: !!opt.solo };
+        pvp: !!opt.pvp, solo: !!opt.solo, recipes: opt.recipes || {} };
       ctx.eq = {};
       for (const [slot] of SLOTS) if (char.gear[slot]) ctx.eq[slot] = wear(ctx, char.gear[slot], slot);
       // a worn quest reward that nothing else gives means its quest, and those before it, are done
@@ -285,12 +291,12 @@
     }
 
     // ---- crafts
-    function craftOption(ctx, [id, prof, skill, trainer], eq = ctx.eq) {
-      const it = items.get(id), have = ctx.char.skills[prof] || 0;
+    function craftOption(ctx, [id, prof, skill, trainer, name], eq = ctx.eq) {
+      const it = items.get(id), have = ctx.char.skills[prof] || 0, known = ctx.recipes[prof]?.includes(name);
       if (ctx.hide.has('i' + id) || !usable(ctx, it, ctx.level + ctx.ahead) || (it.b === 1 && !have)) return null;
       const g = gain(ctx, it, undefined, eq);
-      return g && { kind: 'craft', id: 'i' + id, prof, skill, trainer: !!trainer, own: have >= skill && have > 0, gains: [g], v: g.v,
-        pct: g.v / ctx.total * 100, level: it.rl, rank: g.v / (trainer ? 1 : 2) };
+      return g && { kind: 'craft', id: 'i' + id, prof, skill, trainer: !!trainer, known: !!known, own: have >= skill && have > 0, gains: [g], v: g.v,
+        pct: g.v / ctx.total * 100, level: it.rl, rank: g.v / (trainer || known ? 1 : 2) };
     }
 
     const byRank = (a, b) => b.rank - a.rank;
@@ -304,7 +310,7 @@
       let crafts = 0;
       while (picks.length < size) {
         const all = list(ctx, eq);
-        const next = [...all.quests.filter((o) => !o.inside), ...all.dungeons.filter((o) => !o.enemy), ...(crafts < 3 ? all.crafts.filter((o) => o.own && o.trainer) : [])]
+        const next = [...all.quests.filter((o) => !o.inside), ...all.dungeons.filter((o) => !o.enemy), ...(crafts < 3 ? all.crafts.filter((o) => o.own && (o.trainer || o.known)) : [])]
           .filter((o) => !used.has(o.id)).sort(byRank)[0];
         if (!next || next.pct < 0.05) break;
         picks.push(next); used.add(next.id);
@@ -327,6 +333,6 @@
     return { items, quests, specsOf, guessSpec, context, list, plan, bySlot, chain, usable, gain, weightsFor };
   }
 
-  const api = { SLOTS, SLOT_NAME, STAT_NAMES, CLASSES, detect, parseCharacter, parseInventory, parseQuests, createAdvisor };
+  const api = { SLOTS, SLOT_NAME, STAT_NAMES, CLASSES, detect, parseCharacter, parseInventory, parseQuests, parseWho, split, section, createAdvisor };
   if (typeof module !== 'undefined') module.exports = api; else root.GearAdvisor = api;
 })(typeof window === 'undefined' ? globalThis : window);

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Forever gear advisor</title>
-<meta name="claude:search" content="Gear upgrade planner for World of Warcraft: Forever. Paste a character export from the Forever Character Data Exporter addon and it ranks the next quests, dungeons and crafts that improve the character's gear, with quest chains, drop chances and stat weights per spec. Looks like a quest log with a paper doll of gear slots in Alliance blue or Horde red.">
+<title>Forever next steps</title>
+<meta name="claude:search" content="Next steps planner for World of Warcraft: Forever. Paste the exports of the Forever Character Data Exporter addon (character, spells, recipes, inventory) and it shows what to do next: spells to train, how to level each profession with the materials you carry, and the quests, dungeons and crafts that improve gear most. Looks like a quest log with a paper doll of gear slots in Alliance blue or Horde red.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15171c);--ink:light-dark(#16181d,#eceef2);--soft:light-dark(#5a606b,#a5acb8);--line:light-dark(#d9dce2,#333842);--panel:light-dark(#f3f4f6,#1f222a);--side:#1c4a94;--mark:light-dark(#1c4a94,#8fb6f5);--up:light-dark(#0b6b2e,#63d487);--q1:light-dark(#3b3f47,#e8e8e8);--q2:light-dark(#0b7a12,#3fe04a);--q3:light-dark(#0a5ac2,#6aaeff);--q4:light-dark(#8126c4,#c98bff);--q5:light-dark(#a84f00,#ff9c40)}
@@ -56,6 +56,12 @@ article:first-of-type{border-top:0}
 .q0,.q1{color:var(--q1)}.q2{color:var(--q2)}.q3{color:var(--q3)}.q4{color:var(--q4)}.q5{color:var(--q5)}
 details{margin-top:8px}summary{cursor:pointer;color:var(--mark);min-height:32px;font-size:16px}
 .acts{margin-top:4px;margin-left:-8px}
+.block{padding-block:22px 6px}.block>h2{margin-bottom:6px}.block+.block{border-top:1px solid var(--line)}
+.get{color:var(--soft)}.get b{color:var(--ink);font-weight:600}.get .have{color:var(--up)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;max-width:760px;margin-top:12px}th,td{text-align:right;padding:8px 10px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--soft);font-size:15px;border-top:0}th:first-child,td:first-child{text-align:left;padding-left:0}tr.best td{font-weight:700}
+.prof{padding-block:24px;border-top:1px solid var(--line)}.prof:first-child{border-top:0;padding-top:4px}.prof .bar{height:8px;border-radius:4px;background:var(--line);max-width:420px;margin-block:10px 12px}.prof .bar i{display:block;height:100%;border-radius:4px;background:var(--mark)}
+.prof h4{margin:18px 0 0;font-size:17px}.route{list-style:none;padding:0;margin:4px 0 0}.route li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 14px;margin:0;padding:9px 0;border-top:1px dashed var(--line)}.route li>span:first-child{font-weight:600;font-variant-numeric:tabular-nums}
 .note{background:var(--panel);border-radius:8px;padding:14px 18px;margin-bottom:18px}.note p+p{margin-top:6px}
 #slots section{padding-block:20px;border-top:1px solid var(--line)}
 #weights{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 16px;margin-top:10px}
@@ -69,7 +75,7 @@ progress{width:min(420px,100%);accent-color:var(--side)}
 <body>
 <header class="band">
   <div class="row">
-    <div><h1 id="who">Forever gear advisor</h1><small id="sub">What to run next for better gear</small></div>
+    <div><h1 id="who">Forever next steps</h1><small id="sub">What to do next for gear, professions and spells</small></div>
     <div class="row">
       <select id="pick-char" aria-label="Character"></select>
       <select id="pick-spec" aria-label="Spec"></select>
@@ -82,25 +88,27 @@ progress{width:min(420px,100%);accent-color:var(--side)}
   <h2>Paste from the game</h2>
   <div class="two">
     <div>
-      <label for="box">Paste any of the three exports here. The page works out which one it is.</label>
+      <label for="box">Paste any of the exports here, one at a time or all in one go. The page works out which is which.</label>
       <textarea id="box" spellcheck="false" placeholder="--- Forever Character Data Exporter ..."></textarea>
       <div class="row"><button class="main" id="read">Read export</button><button class="quiet" id="remove" hidden>Remove this character</button></div>
       <p id="msg" role="status"></p>
     </div>
     <ol>
-      <li><b>Gear (needed).</b> Install the addon <a href="https://github.com/liamsmith86/ForeverCharacterDataExporter">Forever Character Data Exporter</a>, type <code>/chardata</code> and press Ctrl+C.</li>
-      <li><b>Bags and bank (optional).</b> Type <code>/chardata inventory</code> and copy that too, so better items you already carry are counted.</li>
+      <li><b>Character.</b> Install the addon <a href="https://github.com/liamsmith86/ForeverCharacterDataExporter">Forever Character Data Exporter</a>, type <code>/chardata</code> and press Ctrl+C. This gives gear, talents and skills.</li>
+      <li><b>Recipes.</b> Open each profession window once, then copy <code>/chardata recipes</code>.</li>
+      <li><b>Inventory.</b> Open your bank once, then copy <code>/chardata inventory</code>. Your materials and any better gear you carry are counted.</li>
+      <li><b>Spells.</b> Copy <code>/chardata spells</code>.</li>
       <li><b>Finished quests (optional).</b> Paste this line in the game chat, press Ctrl+C in the small box that opens, then Escape. Without it, tick off finished quests here yourself.
         <code class="big" id="macro"></code><button id="copy">Copy the line</button></li>
     </ol>
   </div>
 </section>
 <main class="band">
-  <div id="loading"><p>Loading items, quests and dungeons…</p><progress id="bar" max="2000000" value="0"></progress></div>
+  <div id="loading"><p>Loading items, quests, recipes and spells…</p><progress id="bar" max="2600000" value="0"></progress></div>
   <div id="app" hidden>
     <div id="notes"></div>
     <nav role="tablist" id="tabs"></nav>
-    <div class="tools row">
+    <div class="tools row" id="tools">
       <label>Plan up to <select id="ahead"></select></label>
       <label><input type="checkbox" id="solo"> Solo quests only</label>
       <label><input type="checkbox" id="pvp"> Include battleground quests</label>
@@ -111,19 +119,21 @@ progress{width:min(420px,100%);accent-color:var(--side)}
 </main>
 <footer class="band">
   <p id="built"></p>
+  <p>Profession plans pick the cheapest recipe for each skill point. There are no auction house prices in the data, so a material counts as four times what a vendor pays for it, or the vendor's price if one sells it. Yellow recipes are taken to give a point 75% of the time and green ones 25%, which are estimates.</p>
   <p>Percentages compare total gear score, using stat weights for the spec. Procs, on-use effects, set bonuses and random suffixes are not scored. Drop chances are what players have seen so far, often from only a few kills, and don't count other group members rolling on the item.</p>
   <p>Data: Danpiel's LibForeverLoot, LibForeverProfessions and LibForeverQuests (MIT), built from World of Warcraft: Forever's game data (names and game content © Blizzard Entertainment), EG Link data by Efficient Games (<a href="https://efficient.games">efficient.games</a>, CC BY 4.0, changed: combined, filtered, rounded) and AllTheThings (MIT). Item stats and most stat weights: <a href="https://github.com/wowsims/forever">WoWSims Forever</a> (MIT). Not affiliated with Blizzard Entertainment.</p>
 </footer>
 <script src="engine.js"></script>
+<script src="progress.js"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id), G = window.GearAdvisor, KEY = 'forever-gear-advisor';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const pct = (v) => '+' + (v >= 10 ? Math.round(v) : v.toFixed(1)) + '%';
 const wow = (kind, id) => `https://www.wowhead.com/forever/${kind}=${+id}`;
-const TABS = [['next', 'Next up'], ['quests', 'Quests'], ['dungeons', 'Dungeons'], ['slots', 'By slot'], ['weights', 'Stat weights']];
+const TABS = [['next', 'Next up'], ['profs', 'Professions'], ['spells', 'Spells'], ['quests', 'Quests'], ['dungeons', 'Dungeons'], ['slots', 'By slot'], ['weights', 'Stat weights']];
 const MACRO = '/run local e=CreateFrame("EditBox",nil,UIParent,"InputBoxTemplate")e:SetSize(300,30)e:SetPoint("CENTER")e:SetText("done "..table.concat(C_QuestLog.GetAllCompletedQuestIDs()," "))e:HighlightText()e:SetScript("OnEscapePressed",e.Hide)';
-let A, data, ctx, all, state = { chars: {}, now: '', ahead: 2, solo: false, pvp: false, tab: 'next' }, zone = '', shown = 30, focusSlot = '';
+let A, B, R, data, ctx, all, state = { chars: {}, now: '', ahead: 2, solo: false, pvp: false, tab: 'next' }, zone = '', shown = 30, focusSlot = '', focusProf = '';
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 const me = () => state.chars[state.now];
@@ -171,16 +181,92 @@ function dungeonCard(o) {
     <div class="acts"><button class="quiet" data-hide="d${esc(d.n)}">Hide this place</button></div></div></article>`;
 }
 const craftCard = (o) => `<article><div class="gain">${pct(o.pct)}<small>gear score</small></div><div><h3>Craft ${itemLink(o.gains[0].it)}</h3>
-  <p class="meta">${esc(o.prof)} ${o.skill}, which you have. Learned from a trainer.</p><ul class="loot">${lootRow(o.gains[0])}</ul></div></article>`;
+  <p class="meta">${esc(o.prof)} ${o.skill}, which you have. ${o.known ? 'You know this recipe.' : 'Learned from a trainer.'}</p><ul class="loot">${lootRow(o.gains[0])}</ul></div></article>`;
 const card = (o) => o.kind === 'quest' ? questCard(o) : o.kind === 'dungeon' ? dungeonCard(o) : craftCard(o);
 const none = (t) => `<p class="note">${t}</p>`;
 
+// ---- professions and spells
+const coins = (c) => { c = Math.round(c); const g = Math.floor(c / 1e4), v = Math.floor(c / 100) % 100, k = c % 100; return [g && g + 'g', v && v + 's', (k || !c) && k + 'c'].filter(Boolean).join(' '); };
+const place = (t) => `${esc(t[0])}${t[2] ? `, ${esc(t[2])} ${t[3]}, ${t[4]}` : ''}`;
+const mat = (id) => `<a class="q${B.items[id]?.q ?? 1}" href="${wow('item', id)}">${esc(B.items[id]?.n || 'item ' + id)}</a>`;
+const recipe = (r) => `<a href="${wow('spell', r.id)}">${esc(r.n)}</a>`;
+const EXPORT = { profs: ['recipes', 'open each profession window once, then paste'], spells: ['spells', 'paste'] };
+const ask = (kind, why) => `<div class="note"><p>${why} In the game, ${EXPORT[kind][1]} <code>/chardata ${EXPORT[kind][0]}</code> here.</p><p><button class="main" data-paste="1">Paste an export</button></p></div>`;
+function materials(t) {
+  const ids = [...new Set([...t.used.keys(), ...t.buy.keys()])];
+  return ids.map((id) => { const own = t.used.get(id) || 0, get = t.buy.get(id) || 0; return `<b>${own + get}</b> ${mat(id)}${own ? ` <span class="have">(${get ? `you have ${own}` : 'you have these'})</span>` : ''}`; }).join(', ');
+}
+const stepRow = (s) => `<li><span>${s.from} to ${s.to}</span><div>Make about <b>${s.n}</b> ${recipe(s.r)}${s.learn ? `. <span class="tag">Learn it from a trainer${s.r.t ? ` for ${coins(s.r.t)}` : ''}</span>` : ''}
+  <div class="get">${materials(s.tally)}${s.tally.parts.size ? `. First make ${[...s.tally.parts].map(([r, n]) => `${n} ${recipe(r)}`).join(', ')}` : ''}</div></div></li>`;
+const trainLine = (p) => {
+  const t = p.train;
+  if (!t) return p.max >= 300 ? '' : '<p class="meta">How to raise the limit beyond this is not in the data yet.</p>';
+  const need = [p.skill < t.s && `skill ${t.s}`, me().char.level < t.l && `level ${t.l}`].filter(Boolean), where = t.at[0] ? place(t.at[0]) : 'trainer location not recorded yet';
+  return `<p>${t.ready ? `<span class="tag">Train ${t.n} now</span>` : `${t.n} comes next, at ${need.join(' and ')}`}: raises the limit to ${t.cap} for ${coins(t.c)}. ${where}.</p>`;
+};
+const sourceLine = (w) => { const s = w.src[0], [kind, name, zone, x, y] = s;
+  return (kind === 'vendor' ? `Sold by ${esc(name)}` : kind === 'quest' ? `Quest: <a href="${wow('quest', s[6])}">${esc(name)}</a>` : `Drops from ${esc(name)}${s[6] ? ` (${s[6]}%)` : ''}`) + (zone ? `, ${esc(zone)}${x ? ` ${x}, ${y}` : ''}` : '') + (w.src.length > 1 ? `, and ${w.src.length - 1} other source${w.src.length > 2 ? 's' : ''}` : ''); };
+function shopping(p) {
+  const all = new Map(); for (const s of p.steps) for (const [id, n] of s.tally.buy) all.set(id, (all.get(id) || 0) + n);
+  if (!all.size) return '';
+  const from = (id) => { const it = B.items[id] || {}; return it.b ? `sold by vendors for ${coins(it.b)} each` : it.z?.length ? `gathered in ${it.z.join(', ')}` : ''; };
+  return `<details><summary>Shopping list for the whole way</summary><ul>${[...all].map(([id, n]) => `<li>${n} ${mat(id)}${from(id) ? ` <span class="meta">${esc(from(id))}</span>` : ''}</li>`).join('')}</ul></details>`;
+}
+function profSection(p) {
+  const done = p.skill >= p.max;
+  return `<section class="prof" id="prof-${esc(p.name.replace(/ /g, ''))}"><h2>${esc(p.name)} ${p.skill} of ${p.max}</h2><div class="bar"><i style="width:${Math.min(100, p.skill / p.max * 100)}%"></i></div>
+    ${trainLine(p)}
+    ${p.gathering ? '<p class="meta">Goes up by gathering. The skill each herb, vein, beast or fishing spot needs is not in the data yet.</p>' : ''}
+    ${!p.gathering && !p.known ? '<p class="meta">Your recipes are not known, so this uses trainer recipes only. Paste <code>/chardata recipes</code> for a plan with the ones you have.</p>' : ''}
+    ${p.steps.length ? `<h4>Cheapest way to ${p.end}</h4><ul class="route">${p.steps.map(stepRow).join('')}</ul>${shopping(p)}` : ''}
+    ${!p.gathering && p.end < p.goal ? `<p class="meta">Trainer and known recipes stop giving points at ${p.end}. After that you need recipes from vendors, quests or drops.</p>` : ''}
+    ${done && p.train && !p.train.ready ? '<p class="meta">You are at the limit until then.</p>' : ''}
+    ${p.wanted.length ? `<h4>Recipes worth getting</h4><ul class="loot">${p.wanted.map((w) => `<li><span>${w.r.i ? mat(w.r.i) : recipe(w.r)} <span class="meta">skill ${w.r.s}</span></span><em>${w.gain ? pct(w.gain) + ' gear' : 'cheap points'}</em><div>${sourceLine(w)}</div></li>`).join('')}</ul>` : ''}
+    ${p.learnNow.length ? `<details><summary>${p.learnNow.length} trainer recipe${p.learnNow.length > 1 ? 's' : ''} you can learn now</summary><ul>${p.learnNow.map((r) => `<li>${recipe(r)} <span class="meta">${r.t ? coins(r.t) : ''}</span></li>`).join('')}</ul>${p.teach[0] ? `<p class="meta">Trainer: ${place(p.teach[0])}</p>` : ''}</details>` : ''}
+  </section>`;
+}
+const spellName = (s) => `<a href="${wow('spell', s.id)}">${esc(s.n)}</a>${s.r ? ` rank ${s.r}` : ''}`;
+function healTable(size) {
+  const list = R.heals; if (!list.length) return '';
+  const rows = size ? list.slice(0, size) : list;
+  return `<div class="scroll"><table><thead><tr><th>Heal</th><th>Heals</th><th>Mana</th><th>Per mana</th></tr></thead><tbody>${rows.map((h, i) => `<tr${i ? '' : ' class="best"'}><td>${spellName(h)}</td><td>${h.est ? 'about ' : ''}${Math.round(h.heal)}</td><td>${h.mana}</td><td>${h.per.toFixed(2)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+const trainer = (sp) => sp.trainers[0] ? `<p class="meta">${esc(me().char.cls)} trainer: ${sp.trainers.slice(0, 2).map(place).join('; ')}</p>` : '';
+const spellList = (l) => `<ul>${l.map((s) => `<li>${spellName(s)} <span class="meta">${s.cost ? coins(s.cost) : ''}${s.level < me().char.level ? `, from level ${s.level}` : ''}</span></li>`).join('')}</ul>`;
+
+/* Professions and spells of the shown character */
+function progress(c) {
+  const stock = new Map(c.stock || []), gain = (id) => { const it = A.items.get(id); if (!hasGear() || !it || !A.usable(ctx, it, ctx.level + ctx.ahead)) return 0; const g = A.gain(ctx, it); return g ? g.v / ctx.total * 100 : 0; };
+  const profs = Object.entries(B.professionsOf(c.char, c.recipes)).map(([n, have]) => B.profession(c.char, n, have, stock, gain)).filter(Boolean);
+  profs.sort((a, b) => a.gathering - b.gathering || b.skill - a.skill);
+  return { profs, sp: B.spells(c.char, c.spells), heals: B.heals(c.char, c.spells) };
+}
+const hasGear = () => Object.keys(me().char.gear).length > 0;
+const noGear = () => '<div class="note"><p>No gear yet for this character. Paste <code>/chardata</code> here to get quests, dungeons and crafts that improve it.</p><p><button class="main" data-paste="1">Paste an export</button></p></div>';
+
 const VIEWS = {
-  next: () => { const p = A.plan(ctx); return p.length ? '<p class="meta">In this order. Each step assumes you wear the quest and craft rewards from the steps above it.</p>' + p.map(card).join('') : none('Nothing in reach improves this gear. Raise the level limit, or untick solo quests.'); },
+  next: () => {
+    const c = me(), { sp, profs, heals } = R, out = [];
+    if (!c.spells) out.push(['Spells', ask('spells', 'See which spells you can train now.')]);
+    else out.push(['Spells', (sp.now.length ? `<p><span class="tag">Train ${sp.now.length} spell${sp.now.length > 1 ? 's' : ''} now, ${coins(sp.cost)} in all:</span> ${sp.now.slice(0, 6).map(spellName).join(', ')}${sp.now.length > 6 ? ` and ${sp.now.length - 6} more` : ''}.</p>${trainer(sp)}`
+      : `<p>You have every spell a trainer offers at level ${c.char.level}.${sp.steps[0] ? ` Next at level ${sp.steps[0].level}: ${sp.steps[0].list.map(spellName).join(', ')}. Bring ${coins(sp.steps[0].list.reduce((a, s) => a + s.cost, 0))}.` : ''}</p>`)
+      + (heals[0] ? `<p>Most healing per mana: ${spellName(heals[0])}, ${heals[0].per.toFixed(1)} per mana.</p>` : '') + '<button class="quiet" data-tab="spells">All spells</button>']);
+    if (!profs.length) out.push(['Professions', ask('profs', 'Get a plan for each profession.')]);
+    else out.push(['Professions', profs.map((p) => { const s = p.steps[0];
+      return `<article><div class="gain">${p.skill}<small>of ${p.max}</small></div><div><h3>${esc(p.name)}</h3>${p.train?.ready ? trainLine(p) : ''}${s ? `<ul class="route">${stepRow(s)}</ul>` : p.train?.ready ? '' : trainLine(p)}${p.gathering ? '' : `<div class="acts"><button class="quiet" data-prof="${esc(p.name)}">Whole plan</button></div>`}</div></article>`; }).join('')]);
+    out.push(['Gear', hasGear() ? VIEWS.gear() : noGear()]);
+    return out.map(([t, h]) => `<section class="block"><h2>${t}</h2>${h}</section>`).join('');
+  },
+  profs: () => R.profs.length ? (me().stock ? '' : '<div class="note"><p>Paste <code>/chardata inventory</code> too, and the plans use the materials you already have.</p></div>') + R.profs.map(profSection).join('') : ask('profs', 'No professions yet for this character.'),
+  spells: () => { const { sp, heals } = R, known = me().spells;
+    return `${known ? `<section class="block"><h2>Train now</h2>${sp.now.length ? `<p>${coins(sp.cost)} for all of them.</p>${spellList(sp.now)}${trainer(sp)}` : `<p>Nothing new at level ${me().char.level}.</p>`}</section>` : ask('spells', 'Paste your spells to see which ones you are missing.')}
+      ${heals.length ? `<section class="block"><h2>Healing per mana</h2><p class="meta">From your own tooltips, before critical heals. “About” marks lower ranks, worked out from the rank you have. Heals over time count in full.</p>${healTable()}</section>` : ''}
+      ${sp.steps.length ? `<section class="block"><h2>Coming up</h2>${sp.steps.map((s) => `<h3 style="margin-top:14px">Level ${s.level}</h3><p class="meta">${coins(s.list.reduce((a, x) => a + x.cost, 0))} in all</p>${spellList(s.list)}`).join('')}${sp.now.length ? '' : trainer(sp)}</section>` : ''}`; },
+  gear: () => { const p = A.plan(ctx); return p.length ? '<p class="meta">In this order. Each step assumes you wear the quest and craft rewards from the steps above it.</p>' + p.map(card).join('') : none('Nothing in reach improves this gear. Raise the level limit, or untick solo quests.'); },
   quests: () => { const l = all.quests.filter((o) => !zone || (o.q.z || 'Unknown') === zone); return l.length ? l.slice(0, shown).map(card).join('') + (l.length > shown ? `<button id="more">Show ${Math.min(30, l.length - shown)} more of ${l.length}</button>` : '') : none('No quests with upgrades here.'); },
   dungeons: () => all.dungeons.length ? all.dungeons.map(card).join('') : none(state.solo ? 'Dungeons are off while “Solo quests only” is ticked.' : 'No dungeon in reach has an upgrade. Raise the level limit.'),
   slots: () => { const by = A.bySlot(ctx, all);
-    const src = (s) => s.kind === 'quest' ? `Quest: <a href="${wow('quest', s.q.id)}">${esc(s.q.n)}</a>, ${esc(s.q.z || '')}${s.steps.length > 1 ? `, chain of ${s.steps.length}` : ''}` : s.kind === 'drop' ? `${esc(s.d.n)}: ${chanceText(s.boss, s.chance)}` : `Crafted: ${esc(s.prof)} ${s.skill}${s.own ? (s.trainer ? ', you can make it' : ', if you know the recipe') : s.gains[0].it.b === 1 ? '' : ', or buy it at the auction house'}`;
+    const src = (s) => s.kind === 'quest' ? `Quest: <a href="${wow('quest', s.q.id)}">${esc(s.q.n)}</a>, ${esc(s.q.z || '')}${s.steps.length > 1 ? `, chain of ${s.steps.length}` : ''}` : s.kind === 'drop' ? `${esc(s.d.n)}: ${chanceText(s.boss, s.chance)}` : `Crafted: ${esc(s.prof)} ${s.skill}${s.own ? (s.trainer || s.known ? ', you can make it' : ', if you know the recipe') : s.gains[0].it.b === 1 ? '' : ', or buy it at the auction house'}`;
     return `<div id="slots">${G.SLOTS.map(([k, n]) => `<section id="slot-${k}"><h3>${n}</h3><p class="meta">Now: ${ctx.eq[k] ? esc(ctx.eq[k].n) : 'empty'}</p>${by[k].length ? `<ul class="loot">${by[k].map((g) => lootRow(g, '<br>' + g.src.slice(0, 3).map(src).join('<br>'))).join('')}</ul>` : '<p class="meta">Nothing better in reach.</p>'}</section>`).join('')}</div>`; },
   weights: () => { const names = { ...G.STAT_NAMES, mh: 'main hand dps', oh: 'off hand dps', rd: 'ranged dps' }, set = me().w?.[ctx.spec.id];
     return `<div class="note"><p>${ctx.spec.basis === 'sim' ? `These come from WoWSims Forever's simulations for ${esc(ctx.spec.name)} at level 60.` : `WoWSims Forever has no weights for ${esc(ctx.spec.name)} yet, so these are estimates that follow published Forever stat priorities.`}${ctx.level < 58 ? ' While leveling, health, mana and weapon damage count more and hit and expertise less. That adjustment is an estimate.' : ''}</p><p>Change any number and the suggestions follow.</p>${set ? '<button id="reset">Back to the defaults</button>' : ''}</div>
@@ -190,8 +276,11 @@ const VIEWS = {
 function render() {
   const c = me();
   document.documentElement.dataset.side = c.char.side;
-  ctx = A.context(c.char, { spec: c.spec, bags: c.bags, done: c.done, hide: c.hide, ahead: state.ahead, solo: state.solo, pvp: state.pvp, w: c.w?.[c.spec] });
-  all = A.list(ctx);
+  ctx = A.context(c.char, { spec: c.spec, bags: c.bags, done: c.done, hide: c.hide, ahead: state.ahead, solo: state.solo, pvp: state.pvp, w: c.w?.[c.spec],
+    recipes: Object.fromEntries(Object.entries(c.recipes || {}).map(([k, v]) => [k, v.names.map((x) => x.split(': ')[0])])) });
+  const geared = hasGear(), GEAR = ['quests', 'dungeons', 'slots'];
+  all = geared ? A.list(ctx) : { quests: [], dungeons: [], crafts: [] };
+  R = progress(c);
   $('who').textContent = c.char.name;
   $('sub').textContent = `Level ${c.char.level} ${c.char.raceName} ${c.char.cls}${c.sample ? '. This is an example: add your own character.' : ''}`;
   const names = Object.keys(state.chars);
@@ -199,12 +288,13 @@ function render() {
   $('pick-char').innerHTML = names.map((n) => `<option value="${esc(n)}"${n === state.now ? ' selected' : ''}>${esc(state.chars[n].char.name)} (${state.chars[n].char.level})</option>`).join('');
   $('pick-spec').innerHTML = A.specsOf(c.char.cls).map((s) => `<option value="${s.id}"${s.id === ctx.spec.id ? ' selected' : ''}>${s.name}</option>`).join('');
   const by = A.bySlot(ctx, all, 1), top = Math.max(...Object.values(by).map((l) => l[0]?.v || 0), 1);
+  $('doll').hidden = !geared; $('tools').hidden = !geared || ![...GEAR, 'next'].includes(state.tab);
   $('doll').innerHTML = G.SLOTS.map(([k, n]) => { const best = by[k][0]; return `<button data-slot="${k}"><span>${n}${best ? ', up to ' + pct(best.v / ctx.total * 100) : ''}</span><b>${ctx.eq[k] ? esc(ctx.eq[k].n) : 'Empty'}</b><i style="--w:${best ? Math.max(4, best.v / top * 100) : 0}%"></i></button>`; }).join('');
   const lost = Object.values(ctx.eq).filter((e) => !e.known);
   $('notes').innerHTML = [ctx.wearNow.length && `<p><b>Already in your bags or bank:</b> ${ctx.wearNow.map((w) => `${itemLink(w.item)} for ${G.SLOT_NAME[w.slot].toLowerCase()} (${pct(w.gain / ctx.total * 100)})`).join(', ')}. The suggestions assume you wear ${ctx.wearNow.length > 1 ? 'these' : 'it'}.</p>`,
     lost.length && `<p>No stats found for ${lost.map((e) => esc(e.n)).join(', ')}, so ${lost.length > 1 ? 'those slots are' : 'that slot is'} left alone.</p>`,
-    !c.sample && !c.done.length && '<p>Quests you finished may still show up. Paste your finished quests, or mark them done.</p>',
-    c.hide.length && `<p>${c.hide.length} hidden. <button class="quiet" id="unhide">Show them again</button></p>`].filter(Boolean).map((x) => `<div class="note">${x}</div>`).join('');
+    geared && !c.sample && !c.done.length && '<p>Quests you finished may still show up. Paste your finished quests, or mark them done.</p>',
+    c.hide.length && `<p>${c.hide.length} hidden. <button class="quiet" id="unhide">Show them again</button></p>`].filter((x) => x && geared && ![ 'profs', 'spells' ].includes(state.tab)).map((x) => `<div class="note">${x}</div>`).join('');
   $('tabs').innerHTML = TABS.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${n}${k === 'quests' ? ` (${all.quests.length})` : k === 'dungeons' ? ` (${all.dungeons.length})` : ''}</button>`).join('');
   $('ahead').innerHTML = [0, 1, 2, 3, 5, 8].filter((n) => !n || c.char.level + n <= 60).map((n) => `<option value="${n}"${n === state.ahead ? ' selected' : ''}>level ${c.char.level + n}</option>`).join('');
   $('solo').checked = state.solo; $('pvp').checked = state.pvp;
@@ -212,38 +302,68 @@ function render() {
   if (!zones.includes(zone)) zone = '';
   $('zone-label').hidden = state.tab !== 'quests';
   $('zone').innerHTML = '<option value="">All zones</option>' + zones.map((z) => `<option${z === zone ? ' selected' : ''}>${esc(z)}</option>`).join('');
-  $('view').innerHTML = VIEWS[state.tab]();
+  $('view').innerHTML = !geared && GEAR.includes(state.tab) ? noGear() : VIEWS[state.tab]();
   $('remove').hidden = !!c.sample;
+  if (focusProf) { $('prof-' + focusProf.replace(/ /g, ''))?.scrollIntoView({ block: 'start' }); focusProf = ''; }
   if (focusSlot) { $('slot-' + focusSlot)?.scrollIntoView({ block: 'start' }); focusSlot = ''; }
 }
 const update = () => { save(); render(); };
 
-function read() {
-  const text = $('box').value, kind = G.detect(text), say = (t) => { $('msg').textContent = t; };
-  if (!kind) return say('This does not look like one of the three exports. Copy the whole text, from the first line.');
-  if (kind === 'character') {
-    const char = G.parseCharacter(text);
-    if (!char) return say('The line with name, level and class is missing. Copy the whole text, from the first line.');
-    if (!Object.keys(char.gear).length) return say('No equipped items found. Press Refresh in the addon window and copy again.');
-    const id = `${char.name}|${char.cls}`, old = state.chars[id];
-    delete state.chars.sample;
-    state.chars[id] = { char, spec: old?.spec || A.guessSpec(char), bags: old?.bags || [], done: old?.done || [], hide: old?.hide || [], w: old?.w };
-    state.now = id; state.tab = 'next';
-    say(`Read ${char.name}: ${Object.keys(char.gear).length} equipped items.${/still loading/.test(text) ? ' Some items were still loading in the game: press Refresh there and copy again.' : ''}`);
-  } else {
-    if (me().sample) return say('Paste the gear export (/chardata) first, so I know which character this is for.');
-    if (kind === 'inventory') {
-      const inv = G.parseInventory(text), id = inv.who && `${inv.who.name}|${inv.who.cls}`;
-      if (id && !state.chars[id]) return say(`This is ${inv.who.name}'s inventory. Paste that character's gear export first.`);
-      if (id) state.now = id;
-      me().bags = inv.items.filter((i) => A.items.has(i.id));
-      say(`Read ${inv.items.length} different items, ${me().bags.length} of them gear.`);
-    } else {
-      me().done = [...new Set([...me().done, ...G.parseQuests(text)])];
-      say(`${me().done.length} finished quests noted for ${me().char.name}.`);
-    }
+/* The stored character for an export's name line, made when new */
+function charFor(who) {
+  const id = `${who.name}|${who.cls}`;
+  delete state.chars.sample;
+  const c = state.chars[id] ||= { char: { ...who, gear: {}, trees: {}, skills: {}, caps: {} }, bags: [], done: [], hide: [] };
+  c.char.level = Math.max(c.char.level, who.level);
+  state.now = id;
+  return c;
+}
+/* Takes in one export; returns what it read. Throws a message for the player when it can't. */
+function take(text) {
+  const kind = G.detect(text);
+  if (!kind) throw 'This does not look like one of the exports. Copy the whole text, from the first line.';
+  const loading = /still loading/.test(text) ? ' Some of it was still loading in the game: press Refresh there and copy again.' : '';
+  if (kind === 'quests') {
+    if (me()?.sample) throw 'Paste one of the character\'s exports first, so I know who finished these quests.';
+    me().done = [...new Set([...me().done, ...G.parseQuests(text)])];
+    return `${me().done.length} finished quests.`;
   }
-  $('box').value = '';
+  const who = G.parseWho(text);
+  if (!who) throw 'The line with name, level and class is missing. Copy the whole text, from the first line.';
+  if (kind === 'character') {
+    const char = G.parseCharacter(text), n = Object.keys(char.gear).length;
+    if (!n) throw 'No equipped items found. Press Refresh in the addon window and copy again.';
+    const c = charFor(who), first = !Object.keys(c.char.gear).length;
+    c.char = char;
+    if (first || !c.spec) c.spec = A.guessSpec(char);
+    return `${n} equipped items and ${Object.keys(char.skills).length} skills.${loading}`;
+  }
+  if (kind === 'inventory') {
+    const inv = G.parseInventory(text), c = charFor(who), stock = new Map();
+    for (const i of inv.items) stock.set(i.id, (stock.get(i.id) || 0) + i.c);
+    c.bags = inv.items.filter((i) => A.items.has(i.id)).map(({ c: _, ...i }) => i);
+    c.stock = [...stock].filter(([id]) => B.items[id]);
+    return `${inv.items.length} stacks in bags and bank, ${c.stock.length} different crafting materials.${/not recorded yet/.test(text) ? ' The bank is not in it: open it once in the game and copy again.' : ''}${loading}`;
+  }
+  if (kind === 'recipes') {
+    const { recipes } = window.Progress.parseRecipes(text), n = Object.keys(recipes);
+    if (!n.length) throw 'No recipes recorded yet. Open each profession window once in the game, press Refresh and copy again.';
+    charFor(who).recipes = recipes;
+    return `Recipes for ${n.join(', ')}.${loading}`;
+  }
+  const { spells } = window.Progress.parseSpells(text);
+  if (!spells.length) throw 'No spells found. Press Refresh in the addon window and copy again.';
+  charFor(who).spells = spells;
+  return `${spells.length} spells.${loading}`;
+}
+function read() {
+  const said = []; let bad = '';
+  for (const part of G.split($('box').value)) try { said.push(take(part)); } catch (e) { if (typeof e !== 'string') throw e; bad = e; }
+  if (!said.length && !bad) bad = 'Paste an export first.';
+  $('msg').textContent = [said.length && `Read for ${me().char.name}: ${said.join(' ')}`, bad].filter(Boolean).join(' ');
+  if (!said.length) return;
+  if (!bad) $('box').value = '';
+  state.tab = 'next';
   update();
 }
 
@@ -252,6 +372,8 @@ document.addEventListener('click', (e) => {
   if (!b) return;
   const d = b.dataset, c = me();
   if (d.tab) { state.tab = d.tab; shown = 30; update(); }
+  else if (d.prof) { state.tab = 'profs'; focusProf = d.prof; update(); }
+  else if (d.paste) { $('paste').hidden = false; $('open-paste').setAttribute('aria-expanded', true); $('paste').scrollIntoView(); $('box').focus(); }
   else if (d.slot) { state.tab = 'slots'; focusSlot = d.slot; update(); }
   else if (d.done) { c.done = [...new Set([...c.done, ...A.chain(ctx, +d.done).map((q) => q.id), +d.done])]; update(); }
   else if (d.hide) { c.hide = [...c.hide, d.hide]; update(); }
@@ -274,7 +396,7 @@ document.addEventListener('change', (e) => {
 });
 
 let sampleText = '';
-function addSample() { const char = G.parseCharacter(sampleText); state.chars.sample = { char, spec: A.guessSpec(char), bags: [], done: [], hide: [], sample: 1 }; }
+function addSample() { for (const part of G.split(sampleText)) take(part); const c = me(), id = state.now; delete state.chars[id]; state.chars.sample = { ...c, sample: 1 }; state.now = 'sample'; }
 async function start(draft) {
   $('macro').textContent = MACRO;
   if (draft?.box) { $('box').value = draft.box; $('paste').hidden = false; }
@@ -288,12 +410,13 @@ async function start(draft) {
       for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); $('bar').value = got += value.length; }
       return new Blob(parts).text();
     };
-    const names = ['items', 'quests', 'dungeons', 'crafts', 'rules'];
+    const names = ['items', 'quests', 'dungeons', 'crafts', 'rules', 'professions', 'spells'];
     const texts = await Promise.all([...names.map((n) => load(`data/${n}.json`)), load('sample.txt')]);
     data = Object.fromEntries(names.map((n, i) => [n, JSON.parse(texts[i])])); sampleText = texts.at(-1);
-    A = G.createAdvisor(data);
+    A = G.createAdvisor(data); B = window.Progress.createProgress(data);
   } catch (err) { $('loading').innerHTML = `<p>The game data did not load (${esc(err.message)}). Reload the page to try again.</p>`; return; }
-  $('built').textContent = `Built from WoW Forever client ${data.rules.build}: ${data.items.length.toLocaleString('en')} items, ${data.quests.filter((q) => q.gear).length.toLocaleString('en')} quests with gear and ${data.dungeons.length} dungeons and raids. Content that is not in the game yet is left out.`;
+  $('built').textContent = `Built from WoW Forever client ${data.rules.build}: ${data.items.length.toLocaleString('en')} items, ${data.quests.filter((q) => q.gear).length.toLocaleString('en')} quests with gear and ${data.dungeons.length} dungeons and raids, ${data.professions.professions.reduce((n, p) => n + p.recipes.length, 0).toLocaleString('en')} recipes. Content that is not in the game yet is left out.`;
+  delete state.chars.sample; // an example saved by an older version of the page
   if (!Object.keys(state.chars).length) { addSample(); $('paste').hidden = innerWidth < 900; }
   if (!state.chars[state.now]) state.now = Object.keys(state.chars)[0];
   $('open-paste').setAttribute('aria-expanded', !$('paste').hidden);
