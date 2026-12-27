@@ -35,6 +35,13 @@ jobs:
           python export_web.py
           python export_api.py
           python export_ai.py
+      - name: Build the gear advisor
+        run: |
+          python advisor/build_advisor.py
+          node advisor/test_engine.js
+          node advisor/test_progress.js
+          mkdir -p site/advisor
+          cp -r advisor/index.html advisor/engine.js advisor/progress.js advisor/sample.txt advisor/data site/advisor/
       - name: Smoke test
         run: python query.py --class hunter --level 40 --slot one-hand --limit 3
       - uses: actions/configure-pages@v5

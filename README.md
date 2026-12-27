@@ -36,6 +36,35 @@ Open the [Armory](https://gblaku.github.io/wow-forever-kb/):
 Items marked **Classic data** are still hidden in the Forever client. Their stats come from Classic
 and may change.
 
+### Next steps planner
+
+[`advisor/`](advisor/) is a page that reads the exports of the
+[Forever Character Data Exporter](https://github.com/liamsmith86/ForeverCharacterDataExporter) addon
+(character, spells, recipes, inventory) and shows what to do next with that character:
+
+- **Gear:** the next quests, dungeons and crafts, ranked by how much they improve it
+- **Professions:** the cheapest recipes for the next skill points, counting the materials in the bags, when to
+  train the next rank, and recipes worth getting
+- **Spells:** what to train now and at the coming levels, and healing per mana for each rank
+- **Rotation:** what to cast on one enemy, on several, and to heal a group, cut down to the spells the character has
+
+It uses Forever's own data instead of the Classic tables above: item stats, spells and most stat weights from
+[WoWSims Forever](https://github.com/wowsims/forever) (MIT); loot, quests and recipes from
+[foreverdata](https://github.com/Danpiel/foreverdata) (MIT); trainers and gathering places from
+[EG Link](https://github.com/JIVESCORP/eg-link-output-wowf), data by [Efficient Games](https://efficient.games)
+(CC BY 4.0, changed: combined, filtered, rounded). Rotations follow the [Icy Veins](https://www.icy-veins.com/wow-forever/)
+leveling guides, in our own words. Vendor sell prices come from this repo's published `api/items.json`.
+
+```bash
+python advisor/build_advisor.py             # downloads the sources, writes advisor/data/
+node advisor/test_engine.js                 # checks the gear suggestions
+node advisor/test_progress.js               # checks professions, spells and rotations
+python -m http.server -d advisor            # then open http://localhost:8000
+```
+
+When a new content phase opens, raise `PHASE` in `build_advisor.py`. Weights are in `advisor/weights.json`,
+rotations in `advisor/rotations.json` (each links its guide and date).
+
 ## For AI assistants
 
 [`llms.txt`](https://gblaku.github.io/wow-forever-kb/llms.txt) is the entry point. It explains the

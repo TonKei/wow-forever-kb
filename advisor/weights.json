@@ -1,0 +1,50 @@
+{
+ "_about": "Stat weights per spec. basis 'sim' = WoWSims Forever presets (github.com/wowsims/forever, MIT), measured for level 60 raiding. basis 'estimate' = our own values where WoWSims has no preset, following published Forever stat priorities. 'lv' replaces or adds weights below level 58, where survival, mana and weapon damage matter more and hit/expertise less. hand: 2h, dual, shield, caster, any.",
+ "Warrior": [
+  {"id": "arms", "name": "Arms", "tree": "Arms", "basis": "sim", "hand": "2h", "w": {"str": 2.2, "agi": 1.76, "ap": 1, "arp": 0.46, "hit": 5.03, "haste": 1.29, "crit": 2.32, "exp": 1.57, "mh": 16.71}, "lv": {"sta": 0.8, "spi": 0.2, "armor": 0.02, "mh": 14, "rd": 0.4}},
+  {"id": "fury", "name": "Fury", "tree": "Fury", "basis": "sim", "hand": "dual", "w": {"str": 2.2, "agi": 1.7, "ap": 1, "arp": 0.39, "hit": 1.69, "haste": 1.76, "crit": 2.26, "exp": 2.35, "mh": 12.59, "oh": 2.66}, "lv": {"sta": 0.8, "spi": 0.2, "armor": 0.02, "rd": 0.4}},
+  {"id": "prot", "name": "Protection", "tree": "Protection", "basis": "sim", "hand": "shield", "w": {"sta": 1.15, "hp5": 0.07, "str": 0.62, "agi": 0.56, "ap": 0.27, "hit": 0.04, "crit": 0.44, "haste": 0.27, "exp": 2.16, "arp": 0.11, "def": 0.32, "bv": 0.74, "dodge": 0.09, "parry": 0.11, "armor": 0.07, "barmor": 0.07, "mh": 1.39}, "lv": {"mh": 3.8, "spi": 0.1, "rd": 0.2}}
+ ],
+ "Paladin": [
+  {"id": "holy", "name": "Holy", "tree": "Holy", "basis": "estimate", "hand": "caster", "w": {"heal": 1, "int": 0.5, "crit": 0.5, "mp5": 1, "haste": 0.4, "spi": 0.05}, "lv": {"sta": 0.25, "armor": 0.005}},
+  {"id": "prot", "name": "Protection", "tree": "Protection", "basis": "estimate", "hand": "shield", "w": {"sta": 1.15, "str": 0.5, "agi": 0.5, "int": 0.2, "sp": 0.5, "spho": 0.5, "ap": 0.2, "hit": 0.3, "crit": 0.3, "exp": 1.2, "def": 0.4, "bv": 0.6, "dodge": 0.1, "parry": 0.1, "armor": 0.07, "barmor": 0.07, "mh": 1.4}, "lv": {"mh": 2.8, "int": 0.3}},
+  {"id": "ret", "name": "Retribution", "tree": "Retribution", "basis": "sim", "hand": "2h", "w": {"str": 2.4, "agi": 1.64, "int": 0.97, "sp": 1.76, "spho": 1.76, "pen": 0.17, "ap": 1, "hit": 5.958, "crit": 2.457, "haste": 1.603, "arp": 0.24, "exp": 4.614, "mp5": 0.3, "mh": 14.36}, "lv": {"sta": 0.8, "spi": 0.3, "armor": 0.02}}
+ ],
+ "Hunter": [
+  {"id": "bm", "name": "Beast Mastery", "tree": "Beast Mastery", "basis": "sim", "hand": "any", "w": {"agi": 1, "int": 0.81, "spi": 0.21, "ap": 0, "rap": 0.34, "arp": 0.12, "hit": 1.32, "crit": 0.87, "haste": 0.84, "mp5": 0.66, "rd": 3.2}, "lv": {"sta": 0.4, "int": 0.4, "ap": 0.1, "mh": 0.3, "armor": 0.01}},
+  {"id": "mm", "name": "Marksmanship", "tree": "Marksmanship", "basis": "sim", "hand": "any", "w": {"agi": 1, "int": 0.81, "spi": 0.21, "ap": 0, "rap": 0.34, "arp": 0.12, "hit": 1.32, "crit": 0.87, "haste": 0.84, "mp5": 0.66, "rd": 3.2}, "lv": {"sta": 0.4, "int": 0.4, "ap": 0.1, "mh": 0.3, "armor": 0.01}},
+  {"id": "sv", "name": "Survival", "tree": "Survival", "basis": "sim", "hand": "any", "w": {"agi": 1, "int": 0.81, "spi": 0.21, "ap": 0, "rap": 0.34, "arp": 0.12, "hit": 1.32, "crit": 0.87, "haste": 0.84, "mp5": 0.66, "rd": 3.2}, "lv": {"sta": 0.4, "int": 0.4, "ap": 0.1, "mh": 0.3, "armor": 0.01}},
+  {"id": "melee", "name": "Melee hunter", "basis": "sim", "hand": "any", "w": {"agi": 1, "str": 0.38, "int": 0.69, "ap": 0.34, "rap": 0.14, "arp": 0.15, "hit": 2.32, "crit": 1.13, "haste": 1.14, "exp": 1.84, "mp5": 0.22, "mh": 4.4, "oh": 1.1, "rd": 0.4}, "lv": {"sta": 0.4, "armor": 0.01}}
+ ],
+ "Rogue": [
+  {"id": "assa", "name": "Assassination", "tree": "Assassination", "basis": "sim", "hand": "dual", "w": {"sta": 0.01, "agi": 2.06, "str": 1.1, "crit": 2.02, "haste": 1.93, "hit": 2.8, "exp": 2.77, "arp": 0.4, "ap": 1, "mh": 8.44, "oh": 4.16}, "lv": {"sta": 0.7, "spi": 0.2, "armor": 0.02, "mh": 11, "rd": 0.3}},
+  {"id": "combat", "name": "Combat", "tree": "Combat", "basis": "sim", "hand": "dual", "w": {"sta": 0.01, "agi": 1.96, "str": 1.1, "crit": 1.7, "haste": 1.72, "hit": 2.42, "exp": 2.55, "arp": 0.41, "ap": 1, "mh": 10.57, "oh": 2.93}, "lv": {"sta": 0.7, "spi": 0.2, "armor": 0.02, "mh": 12, "rd": 0.3}},
+  {"id": "sub", "name": "Subtlety", "tree": "Subtlety", "basis": "sim", "hand": "dual", "w": {"sta": 0.01, "agi": 1.93, "str": 1.1, "crit": 1.63, "haste": 1.43, "hit": 2.12, "exp": 2.42, "arp": 0.33, "ap": 1, "mh": 10.47, "oh": 2.27}, "lv": {"sta": 0.7, "spi": 0.2, "armor": 0.02, "mh": 12, "rd": 0.3}}
+ ],
+ "Priest": [
+  {"id": "disc", "name": "Discipline", "tree": "Discipline", "basis": "sim", "hand": "caster", "w": {"heal": 1, "crit": 0.7, "haste": 0.15, "int": 0.2, "spi": 0.15, "mp5": 0.4}, "lv": {"sta": 0.25, "int": 0.5, "spi": 0.5, "sp": 0.4, "rd": 0.8}},
+  {"id": "holy", "name": "Holy", "tree": "Holy", "basis": "sim", "hand": "caster", "w": {"heal": 1, "crit": 0.3, "haste": 0.5, "int": 0.35, "spi": 0.3, "mp5": 0.6}, "lv": {"sta": 0.25, "int": 0.5, "spi": 0.5, "sp": 0.4, "rd": 0.8}},
+  {"id": "shadow", "name": "Shadow", "tree": "Shadow", "basis": "sim", "hand": "caster", "w": {"int": 0.26, "sp": 1, "spsh": 1, "pen": 2.49, "hit": 1.2, "crit": 0.99, "mp5": 0.01}, "lv": {"sta": 0.35, "int": 0.5, "spi": 0.5, "mp5": 0.5, "pen": 0, "rd": 1.2}}
+ ],
+ "Shaman": [
+  {"id": "ele", "name": "Elemental", "tree": "Elemental", "basis": "sim", "hand": "caster", "w": {"int": 0.19, "spi": 0.02, "sp": 1, "spfi": 0.31, "spna": 0.69, "pen": 1.81, "hit": 1.18, "crit": 0.61, "haste": 1.23, "mp5": 0.04}, "lv": {"sta": 0.35, "int": 0.5, "spi": 0.25, "mp5": 0.5, "pen": 0, "armor": 0.005}},
+  {"id": "enh", "name": "Enhancement", "tree": "Enhancement", "basis": "sim", "hand": "any", "w": {"str": 2.2, "agi": 1.54, "int": 2.21, "spi": 0.28, "ap": 1, "hit": 7.7, "crit": 2.91, "haste": 2.52, "exp": 5.02, "arp": 0.39, "sp": 1.38, "spfi": 0.69, "spna": 0.69, "pen": 3.09, "mh": 14.44}, "lv": {"sta": 0.8, "int": 1.1, "pen": 0, "armor": 0.02}},
+  {"id": "resto", "name": "Restoration", "tree": "Restoration", "basis": "estimate", "hand": "caster", "w": {"heal": 1, "int": 0.35, "crit": 0.35, "mp5": 1, "haste": 0.4, "spi": 0.1}, "lv": {"sta": 0.25, "int": 0.5, "sp": 0.4, "armor": 0.005}}
+ ],
+ "Mage": [
+  {"id": "arcane", "name": "Arcane", "tree": "Arcane", "basis": "estimate", "hand": "caster", "w": {"sp": 1, "spar": 1, "hit": 1.2, "crit": 0.65, "haste": 0.9, "int": 0.35, "mp5": 0.2, "spi": 0.15}, "lv": {"sta": 0.35, "int": 0.5, "spi": 0.35, "mp5": 0.5, "rd": 0.8}},
+  {"id": "fire", "name": "Fire", "tree": "Fire", "basis": "estimate", "hand": "caster", "w": {"sp": 1, "spfi": 1, "hit": 1.2, "crit": 0.8, "haste": 0.9, "int": 0.3, "mp5": 0.1, "spi": 0.05}, "lv": {"sta": 0.35, "int": 0.5, "spi": 0.3, "mp5": 0.5, "rd": 0.8}},
+  {"id": "frost", "name": "Frost", "tree": "Frost", "basis": "estimate", "hand": "caster", "w": {"sp": 1, "spfr": 1, "hit": 1.2, "crit": 0.75, "haste": 0.7, "int": 0.3, "mp5": 0.15, "spi": 0.05}, "lv": {"sta": 0.35, "int": 0.5, "spi": 0.3, "mp5": 0.5, "rd": 0.8}}
+ ],
+ "Warlock": [
+  {"id": "aff", "name": "Affliction", "tree": "Affliction", "basis": "estimate", "hand": "caster", "w": {"sp": 1, "spsh": 0.95, "spfi": 0.05, "hit": 1.2, "crit": 0.45, "haste": 0.8, "int": 0.2, "spi": 0.05, "sta": 0.05}, "lv": {"sta": 0.5, "int": 0.4, "spi": 0.3, "mp5": 0.4, "rd": 1.2}},
+  {"id": "demo", "name": "Demonology", "tree": "Demonology", "basis": "estimate", "hand": "caster", "w": {"sp": 1, "spsh": 0.6, "spfi": 0.4, "hit": 1.2, "crit": 0.6, "haste": 0.9, "int": 0.25, "spi": 0.05, "sta": 0.1}, "lv": {"sta": 0.5, "int": 0.4, "spi": 0.3, "mp5": 0.4, "rd": 1.2}},
+  {"id": "destro", "name": "Destruction", "tree": "Destruction", "basis": "estimate", "hand": "caster", "w": {"sp": 1, "spsh": 0.6, "spfi": 0.4, "hit": 1.2, "crit": 0.75, "haste": 0.9, "int": 0.25, "spi": 0.05, "sta": 0.05}, "lv": {"sta": 0.5, "int": 0.4, "spi": 0.3, "mp5": 0.4, "rd": 1.0}}
+ ],
+ "Druid": [
+  {"id": "balance", "name": "Balance", "tree": "Balance", "basis": "sim", "hand": "caster", "w": {"int": 0.23, "spi": 0.02, "sp": 1, "spar": 0.62, "spna": 0.38, "hit": 1.15, "crit": 0.72, "haste": 1, "mp5": 0.08}, "lv": {"sta": 0.35, "int": 0.5, "spi": 0.4, "mp5": 0.5}},
+  {"id": "cat", "name": "Feral (cat)", "tree": "Feral Combat", "basis": "sim", "hand": "any", "w": {"str": 0.598, "agi": 0.677, "int": 0.051, "spi": 0.021, "ap": 0.245, "hit": 0.575, "crit": 0.53, "haste": 0.207, "arp": 0.083, "exp": 0.55, "mp5": 0.072, "mh": 2.168}, "lv": {"sta": 0.25, "spi": 0.1, "armor": 0.01}},
+  {"id": "bear", "name": "Feral (bear)", "basis": "sim", "hand": "any", "w": {"str": 0.459, "agi": 0.44, "sta": 1.11, "ap": 0.209, "hit": 0.733, "crit": 0.345, "haste": 0.149, "arp": 0.073, "exp": 2.149, "def": 1.871, "dodge": 0.223, "armor": 0.202, "barmor": 0.202, "hp5": 0.052, "mh": 2.923}, "lv": {}},
+  {"id": "resto", "name": "Restoration", "tree": "Restoration", "basis": "estimate", "hand": "caster", "w": {"heal": 1, "int": 0.3, "spi": 0.5, "mp5": 0.8, "crit": 0.3, "haste": 0.4}, "lv": {"sta": 0.25, "int": 0.5, "sp": 0.4}}
+ ]
+}

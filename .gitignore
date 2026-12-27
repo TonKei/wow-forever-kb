@@ -7,3 +7,5 @@ web/items.json
 __pycache__/
 *.pyc
 .claude/
+advisor/data/
+__pycache__/
