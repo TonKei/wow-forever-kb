@@ -46,10 +46,53 @@ const ctx = A.context(c), q = A.list(ctx).quests.find((o) => o.steps.length > 1)
 const after = A.context(c, { done: [q.steps[0].id] });
 assert.equal(A.chain(after, q.q.id).length, q.steps.length - 1);
 assert(!A.list(A.context(c, { done: [q.q.id] })).quests.some((o) => o.q.id === q.q.id));
-// a two-hander must beat main hand and off hand together
-const arms = A.context({ ...c, gear: {} }, { spec: 'arms' }), two = data.items.find((i) => i.h === 4 && i.t === 13 && i.rl === 15 && i.w === 9);
-const alone = A.gain(arms, two).v; arms.eq.oh = { score: 5, known: true };
-assert(Math.abs(alone - A.gain(arms, two).v - 5) < 1e-9);
+// ---- weapons are compared as full sets, for the spec, out of worn gear and bags together
+const own = (i) => ({ id: i.id, n: i.n, il: i.il, tip: '' });
+const arms = (cls, level, worn, bags, spec) => A.context({ name: 'x', level, race: 0, cls, side: 1, trees: {}, skills: {},
+  gear: Object.fromEntries(Object.entries(worn).map(([k, i]) => [k, own(i)])) }, { spec, bags: bags.map(own) });
+const hands = (x) => [x.eq.mh?.id, x.eq.oh?.id], power = (x) => (x.eq.mh?.score || 0) + (x.eq.oh?.score || 0);
+const weapon = (level, test) => data.items.filter((i) => i.t === 13 && !i.rs && !i.ph && !i.f && !i.c && i.rl <= level && i.rl > level - 8 && test(i)).sort((a, b) => b.il - a.il)[0];
+const big = weapon(24, (i) => i.h === 4 && i.w === 9), sword = weapon(24, (i) => i.h === 2 && i.w === 9), shield = weapon(24, (i) => i.w === 7);
+// one warrior, both sets owned: each spec finds its own, whichever is worn
+for (const [worn, bags] of [[{ mh: big }, [sword, shield]], [{ mh: sword, oh: shield }, [big]]]) {
+  assert.deepEqual(hands(arms('Warrior', 24, worn, bags, 'prot')), [sword.id, shield.id]);
+  assert.deepEqual(hands(arms('Warrior', 24, worn, bags, 'arms')), [big.id, undefined]);
+}
+const swap = arms('Warrior', 24, { mh: big }, [sword, shield], 'prot');
+assert.deepEqual([swap.wearNow.length, swap.wearNow[0].also.slot, swap.unfit], [1, 'oh', [big.n]]);
+// a tank with only a two-hander has nothing in hand yet, so any one-hander helps
+const bare = arms('Warrior', 24, { mh: big }, [], 'prot');
+assert.deepEqual(hands(bare), [undefined, undefined]); assert(A.gain(bare, sword).v > 0); assert.equal(A.gain(bare, big), null);
+// two pieces that only beat a staff together, and a drop that needs the partner in the bags
+const orb = weapon(60, (i) => i.w === 5 && i.st?.int > 5), staff = data.items.filter((i) => i.w === 8 && i.t === 13 && !i.rs && i.st?.int && i.rl <= 60);
+const mainInt = data.items.filter((i) => i.w === 2 && i.h === 1 && !i.rs && !i.ph && i.st?.int && i.rl <= 60);
+let pairs = 0;
+for (const st of staff) for (const m of mainInt) {
+  const v = (list, worn = {}) => power(arms('Mage', 60, worn, list, 'frost')), s = v([st]), a = v([m]), o = v([orb]);
+  if (!(a < s && o < s && a + o > s) || pairs > 20) continue;
+  pairs++;
+  const both = arms('Mage', 60, { mh: st }, [m, orb], 'frost'), drop = A.gain(arms('Mage', 60, { mh: st }, [orb], 'frost'), m);
+  assert.deepEqual(hands(both), [m.id, orb.id]);
+  assert(Math.abs(drop.v - (a + o - s)) < 1e-6 && drop.with === orb.n && drop.old === st.n);
+}
+assert(pairs > 0, 'no pair to test');
+// for every spec: the same weapons give the same best set whether worn or carried, and more weapons never make it worse
+let seed = 7; const pick = (l) => l[(seed = (seed * 48271) % 2147483647) % l.length];
+for (const cls of Object.keys(E.CLASSES)) for (const spec of A.specsOf(cls)) for (const level of [22, 60]) {
+  const probe = arms(cls, level, {}, [], spec.id), pool = data.items.filter((i) => i.t === 13 && !i.rs && i.h && A.usable(probe, i, level));
+  for (let n = 0; n < 12; n++) {
+    const kit = [pick(pool), pick(pool), pick(pool), pick(pool)], all = arms(cls, level, {}, kit, spec.id), less = arms(cls, level, {}, kit.slice(1), spec.id);
+    if (all.eq.mh && spec.hand !== '2h') {
+      const worn = arms(cls, level, Object.fromEntries([['mh', all.eq.mh], ['oh', all.eq.oh]].filter((x) => x[1]).map(([k, e]) => [k, e.it])), kit.filter((i) => ![all.eq.mh.id, all.eq.oh?.id].includes(i.id)), spec.id);
+      assert(Math.abs(power(worn) - power(all)) < 1e-6 && !worn.wearNow.some((w) => w.item.t === 13), `${cls} ${spec.id}`);
+    }
+    if (spec.hand !== '2h') assert(power(all) >= power(less) - 1e-6);
+    const g = A.gain(less, kit[0]), got = Math.max(0, power(all) - power(less)); // an offered weapon counts the same as an owned one
+    if (g && spec.hand !== '2h') assert(Math.abs(g.v - got) < 1e-6, `${cls} ${spec.id} ${kit[0].n}`);
+    if (spec.hand === 'shield') assert(!all.eq.mh?.two);
+    if (all.eq.mh?.two) assert(!all.eq.oh);
+  }
+}
 // an item in the bags that beats the worn one is found, and a random-suffix item is read from its tooltip
 const bag = E.parseInventory(`== CHARACTER ==\nTest Tank - level 18 Dwarf Warrior (Alliance)\n\n== BAGS ==\n1 of 16 slots used\n[Weapon]\n- ${find("Durgen's Crescent Axe").n} [ilvl 18, Rare, item 270256]\n    Main Hand | Axe\n- Linen Cloth x12 [Common, item 2589]`);
 assert.equal(bag.items.length, 2);

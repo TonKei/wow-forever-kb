@@ -19,6 +19,7 @@
     armor: 'armor', barmor: 'bonus armor', hp: 'health', mana: 'mana', mp5: 'mana per 5 sec', hp5: 'health per 5 sec',
     phys: 'weapon damage', fap: 'feral attack power', rar: 'Arcane resistance', rfi: 'Fire resistance',
     rfr: 'Frost resistance', rna: 'Nature resistance', rsh: 'Shadow resistance' };
+  const OWNED = Symbol('owned weapons'), SET = Symbol('weapon set'); // carried along when worn gear is copied
   const LEVELING = 58; // below this the leveling weights apply
 
   // ---------------------------------------------------------------- reading the exports
@@ -137,6 +138,7 @@
         pvp: !!opt.pvp, solo: !!opt.solo, recipes: opt.recipes || {} };
       ctx.eq = {};
       for (const [slot] of SLOTS) if (char.gear[slot]) ctx.eq[slot] = wear(ctx, char.gear[slot], slot);
+      ctx.dual = (spec.hand === 'dual' && char.level >= (ctx.cls === 4 ? 10 : 20)) || (char.gear.oh && arm(char.gear.oh, 'oh').off === 'weapon');
       // a worn quest reward that nothing else gives means its quest, and those before it, are done
       ctx.inferred = new Set();
       const mark = (id) => { if (ctx.inferred.has(id)) return; ctx.inferred.add(id); for (const p of quests.get(id)?.rq || []) mark(p); };
@@ -147,11 +149,13 @@
       // better items already in the bags come first: everything else is compared with them
       ctx.wearNow = [];
       const bags = (opt.bags || []).map((b) => ({ b, it: items.get(b.id) })).filter((x) => x.it && usable(ctx, x.it, ctx.level));
+      pickWeapons(ctx, char.gear, bags.filter((x) => x.it.t === 13));
+      const rest = bags.filter((x) => x.it.t !== 13);
       for (let n = 0; n < 20; n++) {
         let best = null;
-        for (const x of bags) { const g = gain(ctx, x.it, wornStats(x.it, x.b)); if (g && (!best || g.v > best.g.v)) best = { ...x, g }; }
+        for (const x of rest) { const g = gain(ctx, x.it, wornStats(x.it, x.b)); if (g && (!best || g.v > best.g.v)) best = { ...x, g }; }
         if (!best) break;
-        bags.splice(bags.findIndex((x) => x.b === best.b), 1);
+        rest.splice(rest.findIndex((x) => x.b === best.b), 1);
         ctx.wearNow.push({ item: best.it, slot: best.g.slot, gain: best.g.v, old: ctx.eq[best.g.slot]?.n });
         put(ctx.eq, best.it, best.g, wornStats(best.it, best.b));
       }
@@ -174,8 +178,74 @@
     }
 
     function put(eq, it, g, stats) {
-      eq[g.slot] = { id: it.id, n: it.n, it, two: it.h === 4, score: g.score, known: true, stats };
-      if (it.h === 4) delete eq.oh;
+      if (g.set) { eq[OWNED] = [...eq[OWNED], g.arm]; hold(eq, g.set); return; }
+      eq[g.slot] = { id: it.id, n: it.n, it, two: false, score: g.score, known: true, stats };
+    }
+
+    // ---- weapons: always compared as a full set of both hands, out of everything the character owns
+    /* An owned or offered weapon, shield or held item, and which hands it can go in */
+    function arm(own, worn) {
+      const it = items.get(own.id), tip = own.tip || '', stats = wornStats(it, own);
+      if (it) {
+        const off = it.w === 7 ? 'shield' : it.w === 5 ? 'held' : it.h === 2 || it.h === 3 ? 'weapon' : null;
+        return { id: it.id, n: it.n, it, stats, worn, two: it.h === 4, main: it.h === 1 || it.h === 2, off };
+      }
+      const two = /\bTwo-Hand\b/i.test(tip), off = /\bShield\b/.test(tip) ? 'shield' : /Held In Off-hand/i.test(tip) ? 'held' : 'weapon';
+      return { id: own.id, n: own.n, it, stats, worn, two, main: worn === 'mh' && !two, off: worn === 'oh' || /\bOne-Hand\b/i.test(tip) ? off : null };
+    }
+    /* Whether the spec fights with it in the off hand. Shields and held items worn anyway still count. */
+    function offFits(ctx, a) {
+      const hand = ctx.spec.hand;
+      if (!a.off || a.off === 'weapon') return !!a.off && ctx.dual && hand !== 'shield' && hand !== 'caster';
+      if (hand === 'shield') return a.off === 'shield';
+      return hand === 'caster' || (hand === 'any' && a.off === 'shield') || a.worn === 'oh';
+    }
+    function setOf(ctx, mh, oh) {
+      const m = mh ? score(ctx, mh.stats, 'mh') : 0, o = oh ? score(ctx, oh.stats, 'oh') : 0;
+      return { mh, oh, m, o, v: m + o };
+    }
+    /* The best set from these weapons; with must, the best one that uses it. null when there is none */
+    function bestSet(ctx, arms, must) {
+      const hand = ctx.spec.hand, twos = hand === 'shield' ? [] : arms.filter((a) => a.two);
+      let best = null;
+      const offer = (mh, oh) => {
+        if ((must && mh !== must && oh !== must) || (mh && mh === oh) || (mh && oh && mh.id === oh.id && mh.it?.u)) return;
+        const set = setOf(ctx, mh, oh), stays = (x) => (x?.mh?.worn === 'mh') + (x?.oh?.worn === 'oh');
+        if (!best || set.v > best.v + 1e-9 || (set.v > best.v - 1e-9 && stays(set) > stays(best))) best = set;
+      };
+      for (const a of twos) offer(a, null);
+      if (hand === '2h' && twos.length) return best; // these specs are built around a two-hander
+      const mains = arms.filter((a) => a.main), offs = arms.filter((a) => offFits(ctx, a));
+      for (const m of [...mains, null]) for (const o of [...offs, null]) if (m || o) offer(m, o);
+      return best;
+    }
+    /* Puts a set in both hands */
+    function hold(eq, set) {
+      const entry = (a, sc) => ({ id: a.id, n: a.n, it: a.it, two: a.two, score: sc, known: true, arm: a });
+      delete eq.mh; delete eq.oh;
+      if (set?.mh) eq.mh = entry(set.mh, set.m);
+      if (set?.oh) eq.oh = entry(set.oh, set.o);
+      eq[SET] = set;
+    }
+    function pickWeapons(ctx, gear, bags) {
+      if (['mh', 'oh'].some((k) => ctx.eq[k] && !ctx.eq[k].known)) return; // a worn weapon without stats: both hands are left alone
+      const worn = ['mh', 'oh'].filter((k) => gear[k]).map((k) => arm(gear[k], k)), before = bestSet(ctx, worn);
+      const own = [...worn, ...bags.map((x) => arm(x.b))], set = bestSet(ctx, own);
+      ctx.eq[OWNED] = own;
+      const parts = [['mh', set?.mh], ['oh', set?.oh]].filter(([k, a]) => a && a.worn !== k).map(([slot, a]) => ({ item: a.it, n: a.n, slot }));
+      if (parts.length) ctx.wearNow.push({ ...parts[0], also: parts[1], gain: set.v - (before?.v || 0), old: ctx.eq[parts[0].slot]?.n });
+      // worn, but no use to this spec, such as a tank's two-hander
+      ctx.unfit = worn.filter((a) => !bestSet(ctx, [a])).map((a) => a.n);
+      hold(ctx.eq, set);
+    }
+    function weaponGain(ctx, it, eq) {
+      if (!eq[OWNED] || (it.w === 7 || it.w === 5) && ['2h', 'dual'].includes(ctx.spec.hand)) return null;
+      if (eq[OWNED].some((a) => a.id === it.id && (it.u || it.b === 1))) return null;
+      const now = eq[SET], a = arm({ id: it.id }), set = bestSet(ctx, [...eq[OWNED], a], a), v = set ? set.v - (now?.v || 0) : 0;
+      if (v <= 0.01) return null;
+      const slot = set.mh === a ? 'mh' : 'oh', other = slot === 'mh' ? 'oh' : 'mh', dropped = [now?.mh, now?.oh].filter((x) => x && x !== set.mh && x !== set.oh);
+      return { slot, v, score: slot === 'mh' ? set.m : set.o, old: dropped.map((x) => x.n).join(' and ') || null, it, arm: a, set,
+        with: set[other] && set[other] !== now?.[other] ? set[other].n : null };
     }
 
     function usable(ctx, it, level) {
@@ -187,26 +257,15 @@
       return ctx.rule.armor.includes(it.a) && !(it.a === heaviest && heaviest >= 3 && level < 40);
     }
 
-    function slotsFor(ctx, it, eq) {
-      if (it.t !== 13) return TYPE_SLOTS[it.t] || [];
-      const hand = ctx.spec.hand, wearsTwo = eq.mh?.two;
-      if (it.w === 7) return hand === 'dual' || hand === '2h' || (wearsTwo && hand !== 'shield') ? [] : ['oh'];
-      if (it.w === 5) return hand === 'caster' && !wearsTwo ? ['oh'] : [];
-      if (it.h === 4) return hand === 'shield' ? [] : ['mh'];
-      if (hand === '2h' && wearsTwo) return [];
-      const offWeapon = eq.oh?.it && eq.oh.it.t === 13 && ![5, 7].includes(eq.oh.it.w);
-      const dual = !wearsTwo && (offWeapon || (hand === 'dual' && ctx.level >= (ctx.cls === 4 ? 10 : 20)));
-      return [...(it.h === 3 ? [] : ['mh']), ...(dual && it.h !== 1 ? ['oh'] : [])];
-    }
-
     /* The slot an item improves most and by how much, or null */
     function gain(ctx, it, stats = { st: it.st || {}, dps: it.d?.[3] || 0 }, eq = ctx.eq) {
+      if (it.t === 13) return weaponGain(ctx, it, eq);
       if (Object.values(eq).some((e) => e.id === it.id && (it.u || it.b === 1))) return null;
       let best = null;
-      for (const slot of slotsFor(ctx, it, eq)) {
+      for (const slot of TYPE_SLOTS[it.t] || []) {
         if (eq[slot] && !eq[slot].known) continue;
         const s = score(ctx, stats, slot);
-        const old = (eq[slot]?.score || 0) + (it.h === 4 ? eq.oh?.score || 0 : 0);
+        const old = eq[slot]?.score || 0;
         if (s - old > 0.01 && (!best || s - old > best.v)) best = { slot, v: s - old, score: s, old: eq[slot]?.n || null, it };
       }
       return best;

@@ -150,7 +150,7 @@ const statLine = (it) => {
 };
 const itemLink = (it) => `<a class="q${it.q}" href="${wow('item', it.id)}">${esc(it.n)}</a>`;
 const wait = (it) => it.rl > ctx.level ? ` <span class="tag">needs level ${it.rl}</span>` : '';
-const lootRow = (g, extra = '') => `<li><span>${itemLink(g.it)}${wait(g.it)}</span><em>${pct(g.v / ctx.total * 100)}</em><div>${esc(G.SLOT_NAME[g.slot])}: ${esc(statLine(g.it))}. ${g.old ? `Replaces ${esc(g.old)}.` : 'Slot is empty.'}${extra}</div><button class="quiet" data-hide="i${g.it.id}">Not for me</button></li>`;
+const lootRow = (g, extra = '') => `<li><span>${itemLink(g.it)}${wait(g.it)}</span><em>${pct(g.v / ctx.total * 100)}</em><div>${esc(G.SLOT_NAME[g.slot])}: ${esc(statLine(g.it))}. ${g.old ? `Replaces ${esc(g.old)}.` : ctx.eq[g.slot] ? '' : 'Slot is empty.'}${g.with ? ` Used with ${esc(g.with)}, which you have.` : ''}${extra}</div><button class="quiet" data-hide="i${g.it.id}">Not for me</button></li>`;
 const giver = (q) => { const g = q.g; if (!g) return 'quest giver not known yet';
   return g.k === 'item' ? `starts from the item ${esc(g.n)}` : `${esc(g.n)}${g.p ? `, ${esc(g.p[0])} ${g.p[1]}, ${g.p[2]}` : g.i ? ', inside the dungeon' : ''}`; };
 const step = (q) => `<a href="${wow('quest', q.id)}">${esc(q.n)}</a> <span class="meta">(level ${q.l || '?'}, from level ${q.m || 1}; ${giver(q)})</span> <button class="quiet" data-done="${q.id}">Done</button>`;
@@ -291,7 +291,8 @@ function render() {
   $('doll').hidden = !geared; $('tools').hidden = !geared || ![...GEAR, 'next'].includes(state.tab);
   $('doll').innerHTML = G.SLOTS.map(([k, n]) => { const best = by[k][0]; return `<button data-slot="${k}"><span>${n}${best ? ', up to ' + pct(best.v / ctx.total * 100) : ''}</span><b>${ctx.eq[k] ? esc(ctx.eq[k].n) : 'Empty'}</b><i style="--w:${best ? Math.max(4, best.v / top * 100) : 0}%"></i></button>`; }).join('');
   const lost = Object.values(ctx.eq).filter((e) => !e.known);
-  $('notes').innerHTML = [ctx.wearNow.length && `<p><b>Already in your bags or bank:</b> ${ctx.wearNow.map((w) => `${itemLink(w.item)} for ${G.SLOT_NAME[w.slot].toLowerCase()} (${pct(w.gain / ctx.total * 100)})`).join(', ')}. The suggestions assume you wear ${ctx.wearNow.length > 1 ? 'these' : 'it'}.</p>`,
+  $('notes').innerHTML = [ctx.wearNow.length && `<p><b>Already in your bags or bank:</b> ${ctx.wearNow.map((w) => `${itemLink(w.item)} for ${G.SLOT_NAME[w.slot].toLowerCase()}${w.also ? ` with ${w.also.item ? itemLink(w.also.item) : esc(w.also.n)} in the ${G.SLOT_NAME[w.also.slot].toLowerCase()}` : ''} (${pct(w.gain / ctx.total * 100)})`).join(', ')}. The suggestions assume you wear ${ctx.wearNow.length > 1 || ctx.wearNow[0].also ? 'these' : 'it'}.</p>`,
+    ctx.unfit?.length && `<p>${esc(ctx.unfit.join(' and '))} ${ctx.unfit.length > 1 ? 'are' : 'is'} equipped but not counted for ${esc(ctx.spec.name)}, because this spec doesn't fight with ${ctx.unfit.length > 1 ? 'them' : 'it'}.</p>`,
     lost.length && `<p>No stats found for ${lost.map((e) => esc(e.n)).join(', ')}, so ${lost.length > 1 ? 'those slots are' : 'that slot is'} left alone.</p>`,
     geared && !c.sample && !c.done.length && '<p>Quests you finished may still show up. Paste your finished quests, or mark them done.</p>',
     c.hide.length && `<p>${c.hide.length} hidden. <button class="quiet" id="unhide">Show them again</button></p>`].filter((x) => x && geared && ![ 'profs', 'spells' ].includes(state.tab)).map((x) => `<div class="note">${x}</div>`).join('');
