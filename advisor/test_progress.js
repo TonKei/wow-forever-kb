@@ -48,6 +48,27 @@ assert(s22.steps[0].list.some((s) => s.n === 'Power Word: Shield' && s.r === 4 &
 assert(s22.trainers.length && s22.trainers.every((t) => t[1] !== 2));
 assert.equal(P.healOf('70 Mana | 2 sec cast | Heals a friendly target for 89 to 103 and another 91 over 21 sec.'), 187);
 
+// ---- rotations
+const known = [...P.parseSpells(priest).spells, ...['Smite', 'Mind Blast', 'Shadow Word: Pain', 'Inner Fire', 'Power Word: Shield', 'Power Word: Fortitude'].map((n) => ({ n, id: 1, r: 2 }))];
+const turn = pro.rotation(who, 'holy', known), names = (l) => l.map((s) => s.n);
+assert.deepEqual(names(turn.single), ['Holy Fire', 'Smite', 'Mind Blast', 'Shadow Word: Pain', 'Shoot']);
+assert(names(turn.heal).includes('Heal') && !names(turn.heal).includes('Greater Heal'));
+assert(names(turn.later).includes('Prayer of Healing') && turn.train.length === 0);
+let lists = 0;
+for (const [cls, specs] of Object.entries(data.spells.rotations.guides)) for (const spec of Object.keys(specs)) for (let level = 1; level <= 60; level++) {
+  const char = { ...who, cls, level }, out = pro.rotation(char, spec), needs = data.spells.rotations.needs[cls];
+  lists++;
+  if (level >= 4) assert(out.single.length, `${cls} ${spec} has nothing at level ${level}`);
+  if (level >= 40) assert(out.multi.length, `${cls} ${spec} has no list for groups at ${level}`);
+  if (level >= 20 && out.heals) assert(out.heal.length, `${cls} ${spec} has no heals at ${level}`);
+  for (const s of [...out.before, ...out.single, ...out.multi, ...out.heal]) assert(s.n === 'Shoot' || (needs[s.n][1] && needs[s.n][1] <= level), `${cls} ${level} ${s.n}`);
+  // with every spell known, nothing is missing and replaced spells are gone
+  const full = pro.rotation(char, spec, Object.entries(needs).map(([n, [id]]) => ({ n, id, r: 1 })));
+  assert(!full.train.length && !full.later.length && !full.talents.length && full.single.length && full.multi.length);
+  for (const k of ['before', 'single', 'multi', 'heal']) assert.equal(new Set(names(full[k])).size, full[k].length, `${cls} ${spec} repeats a spell`);
+}
+console.log(`ok, ${lists} rotations checked`);
+
 // ---- recipes
 const recipes = P.parseRecipes(HEAD + `Testa - level 22 Gnome Priest (Alliance)
 

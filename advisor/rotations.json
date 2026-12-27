@@ -1,0 +1,796 @@
+{
+ "Warrior": {
+  "arms": {
+   "src": "https://www.icy-veins.com/wow-forever/arms-warrior-leveling",
+   "date": "2026-12-17",
+   "before": [
+    {"s": "Battle Shout", "w": "keep it on yourself"},
+    {"s": "Bloodrage", "w": "for rage, best between pulls"},
+    {"s": "Charge", "w": "to open the fight"}
+   ],
+   "single": [
+    {"s": "Victory Rush", "w": "whenever it lights up"},
+    {"s": "Rend", "w": "early, if the enemy will live through most of the bleed; it sets up Overpower"},
+    {"s": "Overpower", "w": "as soon as it lights up; your main attack"},
+    {"s": "Mortal Strike", "w": "on cooldown"},
+    {"s": "Spearing Strike", "w": "on cooldown while below 80 rage"},
+    {"s": "Execute", "w": "below 20% health"},
+    {"s": "Slam", "w": "with spare rage, right after an auto attack"},
+    {"s": "Sunder Armor", "w": "on elites and bosses with spare rage"},
+    {"s": "Heroic Strike", "w": "only when rage would go to waste"}
+   ],
+   "multi": [
+    {"s": "Sweeping Strikes", "w": "when a second enemy is close"},
+    {"s": "Rend", "w": "on both enemies"},
+    {"s": "Overpower", "w": "as soon as it lights up"},
+    {"s": "Thunder Clap", "w": "early, to hit and slow up to four enemies", "u": "Whirlwind"},
+    {"s": "Mortal Strike", "w": "on cooldown"},
+    {"s": "Whirlwind", "w": "on a group a tank is holding; needs Berserker Stance"},
+    {"s": "Slam", "w": "while Sweeping Strikes is active"},
+    {"s": "Cleave", "w": "with spare rage, instead of Heroic Strike"}
+   ],
+   "note": "Fight in Battle Stance."
+  },
+  "fury": {
+   "src": "https://www.icy-veins.com/wow-forever/fury-warrior-leveling",
+   "date": "2026-11-16",
+   "before": [
+    {"s": "Battle Shout", "w": "keep it on yourself"},
+    {"s": "Bloodrage", "w": "for rage, best between pulls"},
+    {"s": "Charge", "w": "to open the fight"}
+   ],
+   "single": [
+    {"s": "Victory Rush", "w": "whenever it lights up"},
+    {"s": "Death Wish", "w": "on tough enemies, when you can keep attacking"},
+    {"s": "Whirlwind", "w": "on cooldown, even on one enemy; needs Berserker Stance"},
+    {"s": "Bloodthirst", "w": "when Whirlwind is on cooldown"},
+    {"s": "Execute", "w": "below 20% health"},
+    {"s": "Overpower", "w": "when it lights up", "u": "Whirlwind"},
+    {"s": "Rend", "w": "if the enemy will live through most of it", "u": "Whirlwind"},
+    {"s": "Reckless Swings", "w": "for rage, when you have health to spare"},
+    {"s": "Berserker Rage", "w": "to refresh Gore Drinker before Whirlwind"},
+    {"s": "Sunder Armor", "w": "on elites and bosses with spare rage"},
+    {"s": "Heroic Strike", "w": "only when rage would go to waste"}
+   ],
+   "multi": [
+    {"s": "Demoralizing Shout", "w": "early, when several enemies hit you"},
+    {"s": "Thunder Clap", "w": "on cooldown, up to four enemies", "u": "Whirlwind"},
+    {"s": "Whirlwind", "w": "on cooldown; needs Berserker Stance"},
+    {"s": "Bloodthirst", "w": "on your main target when Whirlwind is on cooldown"},
+    {"s": "Execute", "w": "to finish an enemy below 20% health"},
+    {"s": "Reckless Swings", "w": "for rage, when you have health to spare"},
+    {"s": "Cleave", "w": "with spare rage, instead of Heroic Strike"}
+   ],
+   "note": "Fight in Battle Stance until you learn Whirlwind at level 36, then in Berserker Stance."
+  },
+  "prot": {
+   "src": "https://www.icy-veins.com/wow-forever/protection-warrior-leveling",
+   "date": "2026-12-20",
+   "before": [
+    {"s": "Battle Shout", "w": "keep it on yourself"},
+    {"s": "Bloodrage", "w": "for rage, best between pulls"},
+    {"s": "Charge", "w": "to open the fight, then change to Defensive Stance"}
+   ],
+   "single": [
+    {"s": "Shield Block", "w": "on cooldown while you are being hit; it sets up Revenge"},
+    {"s": "Revenge", "w": "whenever it lights up"},
+    {"s": "Shield Slam", "w": "when Revenge is not available"},
+    {"s": "Victory Rush", "w": "when it lights up and you miss health"},
+    {"s": "Thunder Clap", "w": "keep the slow on dangerous enemies"},
+    {"s": "Demoralizing Shout", "w": "keep it on dangerous enemies"},
+    {"s": "Sunder Armor", "w": "up to 5 stacks on bosses, then between other attacks"},
+    {"s": "Rend", "w": "when threat is safe and the enemy will live a while"},
+    {"s": "Reckless Swings", "w": "for rage, when you have health to spare"},
+    {"s": "Heroic Strike", "w": "only when rage would go to waste"}
+   ],
+   "multi": [
+    {"s": "Thunder Clap", "w": "as the group reaches you, then on cooldown; hits up to four"},
+    {"s": "Shield Block", "w": "on cooldown"},
+    {"s": "Demoralizing Shout", "w": "early"},
+    {"s": "Revenge", "w": "whenever it lights up, on the enemy your group attacks"},
+    {"s": "Shield Slam", "w": "when Revenge is not available, on a second enemy"},
+    {"s": "Sunder Armor", "w": "spread it, starting with enemies Thunder Clap missed"},
+    {"s": "Cleave", "w": "with spare rage, instead of Heroic Strike"}
+   ],
+   "note": "Fight in Defensive Stance with a shield. On a boss, get Sunder Armor, Thunder Clap and Demoralizing Shout up before using Shield Slam."
+  }
+ },
+ "Paladin": {
+  "holy": {
+   "src": "https://www.icy-veins.com/wow-forever/holy-paladin-leveling",
+   "date": "2026-11-16",
+   "before": [
+    {"s": "Retribution Aura", "w": "while leveling"},
+    {"s": "Seal of Righteousness", "w": "for damage"}
+   ],
+   "single": [
+    {"s": "Judgement", "w": "as often as possible"},
+    {"s": "Holy Strike", "w": "on cooldown"},
+    {"s": "Exorcism", "w": "against undead and demons"}
+   ],
+   "multi": [
+    {"s": "Consecration", "w": "as long as mana allows"},
+    {"s": "Judgement", "w": "as often as possible"},
+    {"s": "Holy Strike", "w": "on cooldown"},
+    {"s": "Exorcism", "w": "against undead and demons"}
+   ],
+   "heal": [
+    {"s": "Flash of Light", "w": "your normal heal"},
+    {"s": "Holy Light", "w": "for heavy damage"},
+    {"s": "Holy Shock", "w": "instant, for emergencies only"},
+    {"s": "Light's Vigil", "w": "then Holy Shock on that ally, to heal the group; costs a lot of mana"}
+   ]
+  },
+  "prot": {
+   "src": "https://www.icy-veins.com/wow-forever/protection-paladin-leveling",
+   "date": "2026-11-16",
+   "before": [
+    {"s": "Retribution Aura", "w": "unless another paladin has it"},
+    {"s": "Seal of Fury", "w": "keep it up at all times"}
+   ],
+   "single": [
+    {"s": "Judgement", "w": "as often as possible; taunts with Seal of Fury"},
+    {"s": "Holy Strike", "w": "on cooldown"},
+    {"s": "Exorcism", "w": "against undead and demons"},
+    {"s": "Consecration", "w": "when mana allows"},
+    {"s": "Swift Judgement", "w": "to taunt while Judgement is on cooldown"}
+   ],
+   "multi": [
+    {"s": "Consecration", "w": "first, and whenever mana allows"},
+    {"s": "Judgement", "w": "on an enemy that got away"},
+    {"s": "Holy Strike", "w": "on cooldown"},
+    {"s": "Exorcism", "w": "against undead and demons"},
+    {"s": "Swift Judgement", "w": "to taunt while Judgement is on cooldown"}
+   ]
+  },
+  "ret": {
+   "src": "https://www.icy-veins.com/wow-forever/retribution-paladin-leveling",
+   "date": "2026-11-15",
+   "before": [
+    {"s": "Blessing of Might", "w": "keep it up", "u": "Blessing of Kings"},
+    {"s": "Blessing of Kings", "w": "keep it up"},
+    {"s": "Devotion Aura", "w": "your normal aura"},
+    {"s": "Seal of the Crusader", "w": "judge it first on an enemy that lives a while"}
+   ],
+   "single": [
+    {"s": "Seal of Command", "w": "keep a seal up: this one with a slow weapon"},
+    {"s": "Seal of Righteousness", "w": "keep a seal up: this one with a fast weapon"},
+    {"s": "Judgement", "w": "on cooldown"},
+    {"s": "Holy Strike", "w": "on cooldown"},
+    {"s": "Hammer of Wrath", "w": "below 20% health"},
+    {"s": "Exorcism", "w": "against undead and demons"},
+    {"s": "Consecration", "w": "only with plenty of mana"}
+   ],
+   "multi": [
+    {"s": "Consecration", "w": "worth its mana on groups"},
+    {"s": "Holy Wrath", "w": "against undead and demons"},
+    {"s": "Judgement", "w": "on cooldown"},
+    {"s": "Holy Strike", "w": "on cooldown"},
+    {"s": "Exorcism", "w": "against undead and demons"}
+   ],
+   "note": "With Retribution Aura instead, enemies that hit you take damage: good against groups."
+  }
+ },
+ "Hunter": {
+  "bm": {
+   "src": "https://www.icy-veins.com/wow-forever/beast-mastery-hunter-leveling",
+   "date": "2026-11-16",
+   "before": [
+    {"s": "Hunter's Mark", "w": "on the target, then send your pet in"}
+   ],
+   "single": [
+    {"s": "Serpent Sting", "w": "once your pet has the enemy"},
+    {"s": "Summon Hawk", "w": "on cooldown, to keep two hawks"},
+    {"s": "Aimed Shot", "w": "on cooldown"},
+    {"s": "Intimidation", "w": "often: it stuns and helps your pet hold the enemy"},
+    {"s": "Bestial Wrath", "w": "on elites"},
+    {"s": "Rapid Fire", "w": "on elites"},
+    {"s": "Arcane Shot", "w": "only with full mana"},
+    {"s": "Disengage", "w": "if the enemy turns to you"},
+    {"s": "Raptor Strike", "w": "when something reaches you"}
+   ],
+   "multi": [
+    {"s": "Multi-Shot", "w": "on cooldown, instead of Aimed Shot"},
+    {"s": "Explosive Trap", "w": "on cooldown"},
+    {"s": "Volley", "w": "on large groups"},
+    {"s": "Summon Hawk", "w": "on cooldown"}
+   ],
+   "note": "Send your pet in first and let it get a few hits. Keep Auto Shot running. Against several enemies, still kill one at a time."
+  },
+  "mm": {
+   "src": "https://www.icy-veins.com/wow-forever/marksmanship-hunter-leveling",
+   "date": "2026-11-16",
+   "before": [
+    {"s": "Hunter's Mark", "w": "on the target, then send your pet in"}
+   ],
+   "single": [
+    {"s": "Serpent Sting", "w": "once your pet has the enemy; keep it up"},
+    {"s": "Sniper Shot", "w": "while Rapid Killing is active"},
+    {"s": "Summon Hawk", "w": "on cooldown"},
+    {"s": "Aimed Shot", "w": "on cooldown"},
+    {"s": "Rapid Fire", "w": "on elites"},
+    {"s": "Arcane Shot", "w": "only with full mana"},
+    {"s": "Disengage", "w": "if the enemy turns to you"},
+    {"s": "Raptor Strike", "w": "when something reaches you"}
+   ],
+   "multi": [
+    {"s": "Multi-Shot", "w": "on cooldown, before everything else"},
+    {"s": "Explosive Trap", "w": "on cooldown"},
+    {"s": "Volley", "w": "on large groups"},
+    {"s": "Serpent Sting", "w": "on your main target"}
+   ],
+   "note": "Send your pet in first and let it get a few hits. Keep Auto Shot running. Against several enemies, still kill one at a time."
+  },
+  "sv": {
+   "src": "https://www.icy-veins.com/wow-forever/survival-hunter-leveling",
+   "date": "2026-11-20",
+   "before": [
+    {"s": "Hunter's Mark", "w": "on the target, then send your pet in"}
+   ],
+   "single": [
+    {"s": "Serpent Sting", "w": "first"},
+    {"s": "Arcane Shot", "w": "on cooldown at range"},
+    {"s": "Raptor Strike", "w": "queue it as you step into melee"},
+    {"s": "Mongoose Bite", "w": "when it lights up, usually after a dodge"},
+    {"s": "Strider Kick", "w": "then run back to range"},
+    {"s": "Rapid Fire", "w": "on elites"}
+   ],
+   "multi": [
+    {"s": "Multi-Shot", "w": "each time you are back at range"},
+    {"s": "Explosive Trap", "w": "on cooldown"},
+    {"s": "Serpent Sting", "w": "on your main target"},
+    {"s": "Raptor Strike", "w": "as you step into melee"},
+    {"s": "Mongoose Bite", "w": "when it lights up"},
+    {"s": "Strider Kick", "w": "then run back to range"}
+   ],
+   "note": "Step in for the melee attacks, then back out and keep Auto Shot running."
+  },
+  "melee": {
+   "src": "https://www.icy-veins.com/wow-forever/survival-hunter-leveling",
+   "date": "2026-11-20",
+   "before": [
+    {"s": "Hunter's Mark", "w": "on the target, then send your pet in"}
+   ],
+   "single": [
+    {"s": "Serpent Sting", "w": "first"},
+    {"s": "Arcane Shot", "w": "on cooldown at range"},
+    {"s": "Raptor Strike", "w": "queue it as you step into melee"},
+    {"s": "Mongoose Bite", "w": "when it lights up, usually after a dodge"},
+    {"s": "Strider Kick", "w": "then run back to range"},
+    {"s": "Rapid Fire", "w": "on elites"}
+   ],
+   "multi": [
+    {"s": "Multi-Shot", "w": "each time you are back at range"},
+    {"s": "Explosive Trap", "w": "on cooldown"},
+    {"s": "Serpent Sting", "w": "on your main target"},
+    {"s": "Raptor Strike", "w": "as you step into melee"},
+    {"s": "Mongoose Bite", "w": "when it lights up"},
+    {"s": "Strider Kick", "w": "then run back to range"}
+   ],
+   "note": "The guide has no separate list for staying in melee; this one goes in and out."
+  }
+ },
+ "Rogue": {
+  "assa": {
+   "src": "https://www.icy-veins.com/wow-forever/assassination-rogue-leveling",
+   "date": "2026-11-30",
+   "before": [
+    {"s": "Stealth", "w": "start every fight from it"},
+    {"s": "Cheap Shot", "w": "to open, if the enemy can be stunned"},
+    {"s": "Garrote", "w": "to open for damage instead"}
+   ],
+   "single": [
+    {"s": "Slice and Dice", "w": "keep it up when more enemies follow"},
+    {"s": "Mutilate", "w": "your main attack; needs two daggers"},
+    {"s": "Backstab", "w": "from behind", "u": "Mutilate"},
+    {"s": "Sinister Strike", "w": "when you can't get behind", "u": "Mutilate"},
+    {"s": "Eviscerate", "w": "at 5 combo points"}
+   ],
+   "multi": [
+    {"s": "Slice and Dice", "w": "keep it up while you go through them"},
+    {"s": "Mutilate", "w": "on one enemy at a time"},
+    {"s": "Sinister Strike", "w": "on one enemy at a time", "u": "Mutilate"},
+    {"s": "Eviscerate", "w": "at 5 combo points"}
+   ],
+   "note": "Keep Instant Poison on both weapons from level 20. This spec has no real area damage: kill one enemy at a time."
+  },
+  "combat": {
+   "src": "https://www.icy-veins.com/wow-forever/combat-rogue-leveling",
+   "date": "2026-11-30",
+   "before": [
+    {"s": "Stealth", "w": "start every fight from it"},
+    {"s": "Cheap Shot", "w": "to open, if the enemy can be stunned"},
+    {"s": "Garrote", "w": "to open for damage instead"}
+   ],
+   "single": [
+    {"s": "Riposte", "w": "whenever it lights up"},
+    {"s": "Slice and Dice", "w": "keep it up when more enemies follow"},
+    {"s": "Sinister Strike", "w": "to build combo points"},
+    {"s": "Eviscerate", "w": "at 5 combo points"}
+   ],
+   "multi": [
+    {"s": "Blade Flurry", "w": "when a second enemy is close"},
+    {"s": "Slice and Dice", "w": "keep it up"},
+    {"s": "Riposte", "w": "whenever it lights up"},
+    {"s": "Sinister Strike", "w": "to build combo points"},
+    {"s": "Eviscerate", "w": "at 5 combo points"}
+   ],
+   "note": "Keep Instant Poison on both weapons from level 20. "
+  },
+  "sub": {
+   "src": "https://www.icy-veins.com/wow-forever/subtlety-rogue-leveling",
+   "date": "2026-11-04",
+   "before": [
+    {"s": "Stealth", "w": "start every fight from it"},
+    {"s": "Garrote", "w": "to open"},
+    {"s": "Backstab", "w": "to open", "u": "Garrote"}
+   ],
+   "single": [
+    {"s": "Shank", "w": "on cooldown"},
+    {"s": "Ghostly Strike", "w": "on cooldown, or save it for a second enemy"},
+    {"s": "Slice and Dice", "w": "keep it up, unless the enemy is nearly dead"},
+    {"s": "Hemorrhage", "w": "to build combo points"},
+    {"s": "Sinister Strike", "w": "to build combo points from the front", "u": "Hemorrhage"},
+    {"s": "Death Mark", "w": "your main finisher"},
+    {"s": "Rupture", "w": "finisher on enemies that live a while"},
+    {"s": "Eviscerate", "w": "finisher on enemies that are almost dead"}
+   ],
+   "multi": [
+    {"s": "Ghostly Strike", "w": "when a second enemy joins"},
+    {"s": "Slice and Dice", "w": "keep it up"},
+    {"s": "Hemorrhage", "w": "on the most dangerous enemy"},
+    {"s": "Sinister Strike", "w": "on the most dangerous enemy", "u": "Hemorrhage"},
+    {"s": "Eviscerate", "w": "to finish it"}
+   ],
+   "note": "Keep Instant Poison on both weapons from level 20. This spec has no area damage: pick the most dangerous enemy and kill one at a time."
+  }
+ },
+ "Priest": {
+  "disc": {
+   "src": "https://www.icy-veins.com/wow-forever/discipline-priest-leveling",
+   "date": "2026-11-16",
+   "before": [
+    {"s": "Power Word: Fortitude", "w": "keep it up"},
+    {"s": "Inner Fire", "w": "keep it up"},
+    {"s": "Power Word: Shield", "w": "on yourself or the tank just before the pull"}
+   ],
+   "single": [
+    {"s": "Holy Fire", "w": "to open, from range"},
+    {"s": "Smite", "w": "while it runs to you"},
+    {"s": "Penance", "w": "while Holy Fire burns"},
+    {"s": "Mind Blast", "w": "on cooldown"},
+    {"s": "Shadow Word: Pain", "w": "if it will live a while"},
+    {"s": "Shoot", "w": "until it dies; saves mana"}
+   ],
+   "multi": [
+    {"s": "Shadow Word: Pain", "w": "on enemies that live a while; drains mana quickly"},
+    {"s": "Holy Fire", "w": "on your main target"},
+    {"s": "Penance", "w": "on your main target"},
+    {"s": "Holy Nova", "w": "only if mana is no problem"},
+    {"s": "Shoot", "w": "until it dies; saves mana"}
+   ],
+   "heal": [
+    {"s": "Power Word: Shield", "w": "before the damage comes"},
+    {"s": "Penance", "w": "in an emergency: its first part is instant"},
+    {"s": "Renew", "w": "for light damage, or while moving"},
+    {"s": "Heal", "w": "for medium damage"},
+    {"s": "Prayer of Healing", "w": "when the whole group is hurt"},
+    {"s": "Flash Heal", "w": "only in emergencies"},
+    {"s": "Lesser Heal", "w": "for small wounds; cheap for what it heals", "own": 1}
+   ],
+   "note": "The spec has almost no area damage: focus one enemy."
+  },
+  "holy": {
+   "src": "https://www.icy-veins.com/wow-forever/holy-priest-leveling",
+   "date": "2026-11-16",
+   "before": [
+    {"s": "Power Word: Fortitude", "w": "keep it up"},
+    {"s": "Inner Fire", "w": "keep it up"},
+    {"s": "Power Word: Shield", "w": "on yourself or the tank just before the pull"}
+   ],
+   "single": [
+    {"s": "Holy Fire", "w": "to open, from range"},
+    {"s": "Smite", "w": "while it runs to you"},
+    {"s": "Mind Blast", "w": "on cooldown"},
+    {"s": "Shadow Word: Pain", "w": "if it will live a while"},
+    {"s": "Shoot", "w": "until it dies; saves mana"}
+   ],
+   "multi": [
+    {"s": "Holy Fire", "w": "to open"},
+    {"s": "Holy Nova", "w": "when Searing Light lights up"},
+    {"s": "Shadow Word: Pain", "w": "on enemies that live a while"},
+    {"s": "Smite", "w": "on one enemy"},
+    {"s": "Shoot", "w": "until it dies; saves mana"}
+   ],
+   "heal": [
+    {"s": "Prayer of Mending", "w": "keep it on the tank"},
+    {"s": "Power Word: Shield", "w": "to buy time for a heal"},
+    {"s": "Renew", "w": "for light damage, or while moving"},
+    {"s": "Heal", "w": "for medium damage", "u": "Greater Heal"},
+    {"s": "Greater Heal", "w": "on the tank for heavy damage"},
+    {"s": "Prayer of Healing", "w": "when the whole group is hurt"},
+    {"s": "Flash Heal", "w": "only in emergencies"},
+    {"s": "Lesser Heal", "w": "for small wounds; cheap for what it heals", "own": 1}
+   ]
+  },
+  "shadow": {
+   "src": "https://www.icy-veins.com/wow-forever/shadow-priest-leveling",
+   "date": "2026-11-17",
+   "before": [
+    {"s": "Power Word: Fortitude", "w": "keep it up"},
+    {"s": "Inner Fire", "w": "keep it up"},
+    {"s": "Power Word: Shield", "w": "on yourself or the tank just before the pull"},
+    {"s": "Shadowform", "w": "stay in it"}
+   ],
+   "single": [
+    {"s": "Smite", "w": "to open", "u": "Mind Flay"},
+    {"s": "Mind Blast", "w": "to open, then on cooldown"},
+    {"s": "Shadow Word: Pain", "w": "keep it up"},
+    {"s": "Devouring Plague", "w": "only with mana to spare"},
+    {"s": "Mind Flay", "w": "only with mana to spare"},
+    {"s": "Shadow Word: Death", "w": "to finish; hurts you if it doesn't kill"},
+    {"s": "Shoot", "w": "until it dies; saves mana"}
+   ],
+   "multi": [
+    {"s": "Shadow Word: Pain", "w": "on each enemy"},
+    {"s": "Mind Blast", "w": "on the one you are killing"},
+    {"s": "Mind Flay", "w": "on the one you are killing"},
+    {"s": "Psychic Scream", "w": "when it goes wrong"},
+    {"s": "Shoot", "w": "until it dies; saves mana"}
+   ],
+   "note": "No true area damage: spread Shadow Word: Pain, then kill them one at a time."
+  }
+ },
+ "Shaman": {
+  "ele": {
+   "src": "https://www.icy-veins.com/wow-forever/elemental-shaman-leveling",
+   "date": "2026-11-20",
+   "before": [
+    {"s": "Lightning Shield", "w": "keep it up between pulls"},
+    {"s": "Water Shield", "w": "keep it up in combat"},
+    {"s": "Searing Totem", "w": "for one enemy; drop totems before you pull"},
+    {"s": "Mana Spring Totem", "w": "for mana"}
+   ],
+   "single": [
+    {"s": "Lightning Mastery", "w": "on cooldown, or save it for elites"},
+    {"s": "Flame Shock", "w": "keep it up"},
+    {"s": "Lightning Bolt", "w": "fill with this, from far away"}
+   ],
+   "multi": [
+    {"s": "Magma Totem", "w": "for several enemies"},
+    {"s": "Chain Lightning", "w": "on cooldown"},
+    {"s": "Fire Nova", "w": "on cooldown against 3 or more"},
+    {"s": "Flame Shock", "w": "on your main target"},
+    {"s": "Lightning Bolt", "w": "in between"}
+   ]
+  },
+  "enh": {
+   "src": "https://www.icy-veins.com/wow-forever/enhancement-shaman-leveling",
+   "date": "2026-12-07",
+   "before": [
+    {"s": "Rockbiter Weapon", "w": "on your weapon when alone"},
+    {"s": "Flametongue Weapon", "w": "on your weapon in a group"},
+    {"s": "Lightning Shield", "w": "keep it up between pulls"},
+    {"s": "Strength of Earth Totem", "w": "in melee groups"},
+    {"s": "Mana Spring Totem", "w": "for mana"},
+    {"s": "Searing Totem", "w": "before you pull"}
+   ],
+   "single": [
+    {"s": "Stormstrike", "w": "on cooldown"},
+    {"s": "Lightning Bolt", "w": "to pull with rank 1; the highest rank at 5 Maelstrom Weapon stacks"},
+    {"s": "Earth Shock", "w": "on cooldown"},
+    {"s": "Flame Shock", "w": "in groups, in turn with Earth Shock"},
+    {"s": "Water Shield", "w": "refresh it"}
+   ],
+   "multi": [
+    {"s": "Magma Totem", "w": "if mana allows"},
+    {"s": "Fire Nova", "w": "with a fire totem down and mana to spare"},
+    {"s": "Stormstrike", "w": "on cooldown"},
+    {"s": "Earth Shock", "w": "on cooldown"},
+    {"s": "Lightning Bolt", "w": "at 5 Maelstrom Weapon stacks"}
+   ]
+  },
+  "resto": {
+   "src": "https://www.icy-veins.com/wow-forever/restoration-shaman-leveling",
+   "date": "2026-11-16",
+   "before": [
+    {"s": "Lightning Shield", "w": "keep it up between pulls"},
+    {"s": "Water Shield", "w": "keep it up in combat"},
+    {"s": "Strength of Earth Totem", "w": "in melee groups"},
+    {"s": "Mana Spring Totem", "w": "for mana"}
+   ],
+   "single": [
+    {"s": "Flame Shock", "w": "keep it up"},
+    {"s": "Lightning Bolt", "w": "fill with this, from far away"}
+   ],
+   "multi": [
+    {"s": "Magma Totem", "w": "for several enemies"},
+    {"s": "Fire Nova", "w": "on cooldown"},
+    {"s": "Chain Lightning", "w": "on cooldown"},
+    {"s": "Lightning Bolt", "w": "in between"}
+   ],
+   "heal": [
+    {"s": "Riptide", "w": "on hurt allies without it"},
+    {"s": "Chain Heal", "w": "when several hurt allies stand close"},
+    {"s": "Healing Wave", "w": "on one hurt ally"},
+    {"s": "Lesser Healing Wave", "w": "when it has to be quick", "own": 1}
+   ]
+  }
+ },
+ "Mage": {
+  "arcane": {
+   "src": "https://www.icy-veins.com/wow-forever/arcane-mage-leveling",
+   "date": "2026-11-19",
+   "before": [
+    {"s": "Arcane Intellect", "w": "keep it up"}
+   ],
+   "single": [
+    {"s": "Frostbolt", "w": "to open, from as far as you can"},
+    {"s": "Fireball", "w": "in between, until you have better", "u": "Frostbolt"},
+    {"s": "Arcane Wrath", "w": "on cooldown"},
+    {"s": "Arcane Blast", "w": "1 to 3 times, until Missile Barrage lights up"},
+    {"s": "Arcane Missiles", "w": "when Missile Barrage lights up"},
+    {"s": "Frost Nova", "w": "when it reaches you, then step back"},
+    {"s": "Fire Blast", "w": "as it gets low"},
+    {"s": "Shoot", "w": "to finish; saves mana"}
+   ],
+   "multi": [
+    {"s": "Frost Nova", "w": "once they are gathered"},
+    {"s": "Cone of Cold", "w": "to slow them"},
+    {"s": "Arcane Explosion", "w": "next to the tank, or while they are frozen"},
+    {"s": "Blizzard", "w": "from range, if it isn't safe up close"},
+    {"s": "Flamestrike", "w": "from range"}
+   ],
+   "note": "Area spells are only worth the mana on 4 or more enemies."
+  },
+  "fire": {
+   "src": "https://www.icy-veins.com/wow-forever/fire-mage-leveling",
+   "date": "2026-11-19",
+   "before": [
+    {"s": "Arcane Intellect", "w": "keep it up"}
+   ],
+   "single": [
+    {"s": "Frostfire Bolt", "w": "to open"},
+    {"s": "Fireball", "w": "to open, from as far as you can", "u": "Frostfire Bolt"},
+    {"s": "Pyroblast", "w": "after the opener, then at 3 Heating Up stacks"},
+    {"s": "Arcane Blast", "w": "once or twice, until Missile Barrage lights up"},
+    {"s": "Arcane Missiles", "w": "when Missile Barrage lights up"},
+    {"s": "Fire Blast", "w": "on cooldown"},
+    {"s": "Scorch", "w": "in between"},
+    {"s": "Shoot", "w": "to finish below about 15% health"}
+   ],
+   "multi": [
+    {"s": "Frost Nova", "w": "to hold them together when alone"},
+    {"s": "Flamestrike", "w": "under the group"},
+    {"s": "Blast Wave", "w": "on cooldown"},
+    {"s": "Cone of Cold", "w": "when Blast Wave isn't slowing them"},
+    {"s": "Arcane Explosion", "w": "to finish"}
+   ],
+   "note": "Area spells are only worth the mana on 3 or more enemies."
+  },
+  "frost": {
+   "src": "https://www.icy-veins.com/wow-forever/frost-mage-leveling",
+   "date": "2026-11-17",
+   "before": [
+    {"s": "Arcane Intellect", "w": "keep it up"},
+    {"s": "Ice Barrier", "w": "before tough pulls"}
+   ],
+   "single": [
+    {"s": "Frostbolt", "w": "from as far as you can; your main spell"},
+    {"s": "Fireball", "w": "your main spell at first", "u": "Frostbolt"},
+    {"s": "Ice Lance", "w": "when the enemy is frozen or Fingers of Frost lights up"},
+    {"s": "Cone of Cold", "w": "at 5 Winter's Chill stacks"},
+    {"s": "Frost Nova", "w": "when it reaches you, then step back"},
+    {"s": "Fire Blast", "w": "to finish"},
+    {"s": "Shoot", "w": "to finish weak enemies; saves mana"}
+   ],
+   "multi": [
+    {"s": "Frost Nova", "w": "freeze them first"},
+    {"s": "Cone of Cold", "w": "on cooldown"},
+    {"s": "Cold Snap", "w": "for a second Cone of Cold"},
+    {"s": "Ice Lance", "w": "when Fingers of Frost lights up"},
+    {"s": "Blizzard", "w": "between other spells"},
+    {"s": "Arcane Explosion", "w": "when they are on you and Blizzard isn't safe"}
+   ],
+   "note": "Area damage starts to pay off at 3 or more enemies."
+  }
+ },
+ "Warlock": {
+  "aff": {
+   "src": "https://www.icy-veins.com/wow-forever/affliction-warlock-leveling",
+   "date": "2026-12-17",
+   "before": [
+    {"s": "Demon Skin", "w": "keep it up", "u": "Demon Armor"},
+    {"s": "Demon Armor", "w": "keep it up"}
+   ],
+   "single": [
+    {"s": "Immolate", "w": "cast it as the pull"},
+    {"s": "Curse of the Elements", "w": "on enemies that live a while"},
+    {"s": "Bane of Agony", "w": "if it will live long enough; let it run out before renewing"},
+    {"s": "Corruption", "w": "early, keep it up"},
+    {"s": "Siphon Life", "w": "on enemies that live a while"},
+    {"s": "Shadow Bolt", "w": "when Nightfall lights up; as a normal cast only until you have a wand"},
+    {"s": "Wrack", "w": "once the others are up"},
+    {"s": "Drain Life", "w": "when you need health"},
+    {"s": "Life Tap", "w": "with health to spare, once or twice at a time"},
+    {"s": "Shoot", "w": "to finish; saves mana"}
+   ],
+   "multi": [
+    {"s": "Corruption", "w": "on every enemy"},
+    {"s": "Bane of Agony", "w": "on the ones that will live"},
+    {"s": "Rain of Fire", "w": "when a tank holds them together"},
+    {"s": "Hellfire", "w": "around you, only with a healer"},
+    {"s": "Wrack", "w": "on the toughest one"},
+    {"s": "Shadow Bolt", "w": "when Nightfall lights up"},
+    {"s": "Drain Life", "w": "when you need health"}
+   ],
+   "note": "Send your demon in as you start: Voidwalker to hold enemies, Succubus or Incubus for damage."
+  },
+  "demo": {
+   "src": "https://www.icy-veins.com/wow-forever/demonology-warlock-leveling",
+   "date": "2026-12-17",
+   "before": [
+    {"s": "Demon Skin", "w": "keep it up", "u": "Demon Armor"},
+    {"s": "Demon Armor", "w": "keep it up"}
+   ],
+   "single": [
+    {"s": "Searing Pain", "w": "to put Demonic Brand on your demon's target"},
+    {"s": "Curse of the Elements", "w": "on enemies that live a while"},
+    {"s": "Bane of Agony", "w": "if it will live long enough"},
+    {"s": "Corruption", "w": "early"},
+    {"s": "Immolate", "w": "only when nothing else is needed"},
+    {"s": "Shadow Bolt", "w": "in between, until you have a wand"},
+    {"s": "Drain Life", "w": "when you need health"},
+    {"s": "Health Funnel", "w": "when your demon is in trouble"},
+    {"s": "Life Tap", "w": "with health to spare, once or twice at a time"},
+    {"s": "Shoot", "w": "to finish; saves mana"}
+   ],
+   "multi": [
+    {"s": "Corruption", "w": "on enemies that will live"},
+    {"s": "Bane of Agony", "w": "only on the tough ones"},
+    {"s": "Searing Pain", "w": "on your demon's target each time it changes"},
+    {"s": "Rain of Fire", "w": "when a tank holds them together"},
+    {"s": "Hellfire", "w": "around you, only with a healer"},
+    {"s": "Drain Life", "w": "when you need health"}
+   ],
+   "note": "Send your demon in first: Voidwalker until level 20 and for elites, otherwise Succubus or Incubus."
+  },
+  "destro": {
+   "src": "https://www.icy-veins.com/wow-forever/destruction-warlock-leveling",
+   "date": "2026-12-17",
+   "before": [
+    {"s": "Demon Skin", "w": "keep it up", "u": "Demon Armor"},
+    {"s": "Demon Armor", "w": "keep it up"}
+   ],
+   "single": [
+    {"s": "Shadow Bolt", "w": "from far away, with Immolate straight after", "u": "Incinerate"},
+    {"s": "Immolate", "w": "keep it up"},
+    {"s": "Conflagrate", "w": "just before Immolate runs out, or to finish"},
+    {"s": "Curse of the Elements", "w": "on enemies that live a while"},
+    {"s": "Bane of Agony", "w": "if it will live long enough"},
+    {"s": "Shadowburn", "w": "to finish an enemy"},
+    {"s": "Incinerate", "w": "your main spell while Immolate burns"},
+    {"s": "Drain Life", "w": "when you need health"},
+    {"s": "Life Tap", "w": "with health to spare, once or twice at a time"},
+    {"s": "Shoot", "w": "to finish; saves mana"}
+   ],
+   "multi": [
+    {"s": "Bane of Havoc", "w": "on one tough enemy"},
+    {"s": "Shadowburn", "w": "to keep the Fire bonus up"},
+    {"s": "Rain of Fire", "w": "when a tank holds them together"},
+    {"s": "Hellfire", "w": "around you, only with a healer"},
+    {"s": "Immolate", "w": "on enemies that will live"},
+    {"s": "Conflagrate", "w": "on the ones low on health"},
+    {"s": "Incinerate", "w": "on one enemy"}
+   ],
+   "note": "Send your demon in as you start: Voidwalker to hold enemies, Succubus or Incubus for damage."
+  }
+ },
+ "Druid": {
+  "balance": {
+   "src": "https://www.icy-veins.com/wow-forever/balance-druid-leveling",
+   "date": "2026-11-26",
+   "before": [
+    {"s": "Mark of the Wild", "w": "keep it up"},
+    {"s": "Thorns", "w": "keep it up"},
+    {"s": "Moonkin Form", "w": "stay in it"}
+   ],
+   "single": [
+    {"s": "Moonfire", "w": "keep it up"},
+    {"s": "Insect Swarm", "w": "keep it up"},
+    {"s": "Starfire", "w": "two after each Wrath, once you have Eclipse"},
+    {"s": "Wrath", "w": "in between"},
+    {"s": "Regrowth", "w": "when you need health"}
+   ],
+   "multi": [
+    {"s": "Moonfire", "w": "on every enemy"},
+    {"s": "Insect Swarm", "w": "on every enemy"},
+    {"s": "Hurricane", "w": "on 3 or more, best when Omen of Clarity lights up"},
+    {"s": "Nature's Grasp", "w": "to hold one of them"},
+    {"s": "Wrath", "w": "one at a time", "u": "Hurricane"}
+   ]
+  },
+  "cat": {
+   "src": "https://www.icy-veins.com/wow-forever/feral-druid-leveling",
+   "date": "2026-12-16",
+   "before": [
+    {"s": "Mark of the Wild", "w": "keep it up"},
+    {"s": "Thorns", "w": "keep it up"},
+    {"s": "Cat Form", "w": "fight in it"},
+    {"s": "Prowl", "w": "start from behind"},
+    {"s": "Ravage", "w": "to open from behind"}
+   ],
+   "single": [
+    {"s": "Moonfire", "w": "keep it up", "u": "Cat Form"},
+    {"s": "Wrath", "w": "in between", "u": "Cat Form"},
+    {"s": "Shifting Power", "w": "on cooldown, below 50 energy"},
+    {"s": "Rip", "w": "at 4 or more combo points, if it will live"},
+    {"s": "Ferocious Bite", "w": "at 4 or more combo points, if it is nearly dead or you have Predatory Discipline"},
+    {"s": "Rake", "w": "keep it up"},
+    {"s": "Shred", "w": "from behind"},
+    {"s": "Claw", "w": "when you can't get behind"}
+   ],
+   "multi": [
+    {"s": "Dire Bear Form", "w": "is usually better than cat against a group"},
+    {"s": "Bear Form", "w": "is usually better than cat against a group", "u": "Dire Bear Form"},
+    {"s": "Swipe", "w": "in bear form"},
+    {"s": "Demoralizing Roar", "w": "in bear form"},
+    {"s": "Rake", "w": "in cat form: put it on several enemies"}
+   ]
+  },
+  "bear": {
+   "src": "https://www.icy-veins.com/wow-forever/feral-druid-leveling",
+   "date": "2026-12-16",
+   "before": [
+    {"s": "Mark of the Wild", "w": "keep it up"},
+    {"s": "Thorns", "w": "keep it up"},
+    {"s": "Bear Form", "w": "fight in it", "u": "Dire Bear Form"},
+    {"s": "Dire Bear Form", "w": "fight in it"},
+    {"s": "Enrage", "w": "for rage, before the pull"}
+   ],
+   "single": [
+    {"s": "Moonfire", "w": "keep it up", "u": "Bear Form"},
+    {"s": "Wrath", "w": "in between", "u": "Bear Form"},
+    {"s": "Faerie Fire", "w": "keep it up"},
+    {"s": "Primal Bite", "w": "on cooldown"},
+    {"s": "Lacerate", "w": "in between"},
+    {"s": "Swipe", "w": "in between", "u": "Lacerate"},
+    {"s": "Maul", "w": "only when rage would go to waste"}
+   ],
+   "multi": [
+    {"s": "Demoralizing Roar", "w": "early"},
+    {"s": "Primal Bite", "w": "on cooldown"},
+    {"s": "Swipe", "w": "your main attack"},
+    {"s": "Maul", "w": "only when rage would go to waste"}
+   ]
+  },
+  "resto": {
+   "src": "https://www.icy-veins.com/wow-forever/restoration-druid-leveling",
+   "date": "2026-11-04",
+   "before": [
+    {"s": "Mark of the Wild", "w": "keep it up"},
+    {"s": "Thorns", "w": "keep it up"}
+   ],
+   "single": [
+    {"s": "Moonfire", "w": "keep it up"},
+    {"s": "Insect Swarm", "w": "keep it up"},
+    {"s": "Wrath", "w": "in between"},
+    {"s": "Regrowth", "w": "when you need health"}
+   ],
+   "multi": [
+    {"s": "Moonfire", "w": "on every enemy"},
+    {"s": "Insect Swarm", "w": "on every enemy"},
+    {"s": "Hurricane", "w": "on 3 or more, best when Omen of Clarity lights up"},
+    {"s": "Wrath", "w": "one at a time", "u": "Hurricane"}
+   ],
+   "heal": [
+    {"s": "Rejuvenation", "w": "keep it on the tank, and on others as needed"},
+    {"s": "Swiftmend", "w": "after Rejuvenation, for a quick big heal"},
+    {"s": "Regrowth", "w": "for bigger heals"},
+    {"s": "Healing Touch", "w": "when the tank keeps losing health anyway"},
+    {"s": "Tranquility", "w": "when the whole group is hurt"},
+    {"s": "Innervate", "w": "on cooldown, for mana"}
+   ]
+  }
+ }
+}

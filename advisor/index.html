@@ -70,6 +70,7 @@ th{font-weight:600;color:var(--soft);font-size:15px;border-top:0}th:first-child,
 footer{background:var(--panel);padding-block:24px 40px;color:var(--soft);font-size:15px}footer p+p{margin-top:8px}
 progress{width:min(420px,100%);accent-color:var(--side)}
 @media(max-width:560px){article{grid-template-columns:minmax(0,1fr)}.gain small{display:inline;margin-left:8px}#doll{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.turns li b{font-weight:600}.turns li span{color:var(--soft)}
 </style>
 </head>
 <body>
@@ -131,7 +132,7 @@ const $ = (id) => document.getElementById(id), G = window.GearAdvisor, KEY = 'fo
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const pct = (v) => '+' + (v >= 10 ? Math.round(v) : v.toFixed(1)) + '%';
 const wow = (kind, id) => `https://www.wowhead.com/forever/${kind}=${+id}`;
-const TABS = [['next', 'Next up'], ['profs', 'Professions'], ['spells', 'Spells'], ['quests', 'Quests'], ['dungeons', 'Dungeons'], ['slots', 'By slot'], ['weights', 'Stat weights']];
+const TABS = [['next', 'Next up'], ['profs', 'Professions'], ['spells', 'Spells'], ['rotation', 'Rotation'], ['quests', 'Quests'], ['dungeons', 'Dungeons'], ['slots', 'By slot'], ['weights', 'Stat weights']];
 const MACRO = '/run local e=CreateFrame("EditBox",nil,UIParent,"InputBoxTemplate")e:SetSize(300,30)e:SetPoint("CENTER")e:SetText("done "..table.concat(C_QuestLog.GetAllCompletedQuestIDs()," "))e:HighlightText()e:SetScript("OnEscapePressed",e.Hide)';
 let A, B, R, data, ctx, all, state = { chars: {}, now: '', ahead: 2, solo: false, pvp: false, tab: 'next' }, zone = '', shown = 30, focusSlot = '', focusProf = '';
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
@@ -191,6 +192,7 @@ const place = (t) => `${esc(t[0])}${t[2] ? `, ${esc(t[2])} ${t[3]}, ${t[4]}` : '
 const mat = (id) => `<a class="q${B.items[id]?.q ?? 1}" href="${wow('item', id)}">${esc(B.items[id]?.n || 'item ' + id)}</a>`;
 const recipe = (r) => `<a href="${wow('spell', r.id)}">${esc(r.n)}</a>`;
 const EXPORT = { profs: ['recipes', 'open each profession window once, then paste'], spells: ['spells', 'paste'] };
+const day = (d) => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const ask = (kind, why) => `<div class="note"><p>${why} In the game, ${EXPORT[kind][1]} <code>/chardata ${EXPORT[kind][0]}</code> here.</p><p><button class="main" data-paste="1">Paste an export</button></p></div>`;
 function materials(t) {
   const ids = [...new Set([...t.used.keys(), ...t.buy.keys()])];
@@ -262,6 +264,23 @@ const VIEWS = {
     return `${known ? `<section class="block"><h2>Train now</h2>${sp.now.length ? `<p>${coins(sp.cost)} for all of them.</p>${spellList(sp.now)}${trainer(sp)}` : `<p>Nothing new at level ${me().char.level}.</p>`}</section>` : ask('spells', 'Paste your spells to see which ones you are missing.')}
       ${heals.length ? `<section class="block"><h2>Healing per mana</h2><p class="meta">From your own tooltips, before critical heals. “About” marks lower ranks, worked out from the rank you have. Heals over time count in full.</p>${healTable()}</section>` : ''}
       ${sp.steps.length ? `<section class="block"><h2>Coming up</h2>${sp.steps.map((s) => `<h3 style="margin-top:14px">Level ${s.level}</h3><p class="meta">${coins(s.list.reduce((a, x) => a + x.cost, 0))} in all</p>${spellList(s.list)}`).join('')}${sp.now.length ? '' : trainer(sp)}</section>` : ''}`; },
+  rotation: () => {
+    const c = me(), r = B.rotation(c.char, ctx.spec.id, c.spells), best = R.heals[0];
+    const list = (l) => `<ol class="turns">${l.map((s) => `<li><b>${spellName(s)}</b> <span>${esc(s.w)}${s.own ? ' (our addition, not in the guide)' : ''}</span></li>`).join('')}</ol>`;
+    const part = (t, l, empty) => `<section class="block"><h2>${t}</h2>${l.length ? list(l) : `<p class="meta">${empty}</p>`}</section>`;
+    const more = (l) => l.map((s) => `<li>${spellName(s)}${s.level > c.char.level ? ` <span class="meta">level ${s.level}</span>` : ''}: ${esc(s.w)}</li>`).join('');
+    const heal = r.heals ? part('Healing a group', r.heal, 'No healing spells known yet.') + (best ? `<p class="meta">Most healing per mana: ${spellName(best)}, ${best.per.toFixed(1)} per mana.</p>` : '') : '';
+    return `${c.spells ? '' : ask('spells', `This uses what a trainer offers up to level ${c.char.level}, without talents. Paste your spells to fit it to what you have.`)}
+      <p class="meta">For ${esc(ctx.spec.name)}; change the spec at the top. Use the first spell in the list that is ready and fits.</p>
+      ${r.note ? `<p>${esc(r.note)}</p>` : ''}
+      ${r.before.length ? part('Before the fight', r.before) : ''}
+      ${part('One enemy', r.single, 'Nothing from the guide yet at this level. Use your basic attacks.')}
+      ${part('Several enemies', r.multi, 'Nothing for groups yet. Fight them one at a time with the list above.')}
+      ${heal}
+      ${r.train.length ? `<section class="block"><h2>Missing from your spells</h2><p class="meta">You are high enough for these. See your trainer, or a class quest.</p><ul>${more(r.train)}</ul></section>` : ''}
+      ${r.later.length ? `<section class="block"><h2>Joins later</h2><ul>${more(r.later)}</ul></section>` : ''}
+      ${r.talents.length ? `<details><summary>${r.talents.length} more from talents or races, if you get them</summary><ul>${more(r.talents)}</ul></details>` : ''}
+      <p class="meta">Follows the <a href="${esc(r.src)}">Icy Veins guide for WoW Forever</a> of ${day(r.date)}, in our own words and cut down to your spells. It is a priority list for leveling, not a simulation of your character.</p>`; },
   gear: () => { const p = A.plan(ctx); return p.length ? '<p class="meta">In this order. Each step assumes you wear the quest and craft rewards from the steps above it.</p>' + p.map(card).join('') : none('Nothing in reach improves this gear. Raise the level limit, or untick solo quests.'); },
   quests: () => { const l = all.quests.filter((o) => !zone || (o.q.z || 'Unknown') === zone); return l.length ? l.slice(0, shown).map(card).join('') + (l.length > shown ? `<button id="more">Show ${Math.min(30, l.length - shown)} more of ${l.length}</button>` : '') : none('No quests with upgrades here.'); },
   dungeons: () => all.dungeons.length ? all.dungeons.map(card).join('') : none(state.solo ? 'Dungeons are off while “Solo quests only” is ticked.' : 'No dungeon in reach has an upgrade. Raise the level limit.'),
@@ -295,7 +314,7 @@ function render() {
     ctx.unfit?.length && `<p>${esc(ctx.unfit.join(' and '))} ${ctx.unfit.length > 1 ? 'are' : 'is'} equipped but not counted for ${esc(ctx.spec.name)}, because this spec doesn't fight with ${ctx.unfit.length > 1 ? 'them' : 'it'}.</p>`,
     lost.length && `<p>No stats found for ${lost.map((e) => esc(e.n)).join(', ')}, so ${lost.length > 1 ? 'those slots are' : 'that slot is'} left alone.</p>`,
     geared && !c.sample && !c.done.length && '<p>Quests you finished may still show up. Paste your finished quests, or mark them done.</p>',
-    c.hide.length && `<p>${c.hide.length} hidden. <button class="quiet" id="unhide">Show them again</button></p>`].filter((x) => x && geared && ![ 'profs', 'spells' ].includes(state.tab)).map((x) => `<div class="note">${x}</div>`).join('');
+    c.hide.length && `<p>${c.hide.length} hidden. <button class="quiet" id="unhide">Show them again</button></p>`].filter((x) => x && geared && !['profs', 'spells', 'rotation'].includes(state.tab)).map((x) => `<div class="note">${x}</div>`).join('');
   $('tabs').innerHTML = TABS.map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${n}${k === 'quests' ? ` (${all.quests.length})` : k === 'dungeons' ? ` (${all.dungeons.length})` : ''}</button>`).join('');
   $('ahead').innerHTML = [0, 1, 2, 3, 5, 8].filter((n) => !n || c.char.level + n <= 60).map((n) => `<option value="${n}"${n === state.ahead ? ' selected' : ''}>level ${c.char.level + n}</option>`).join('');
   $('solo').checked = state.solo; $('pvp').checked = state.pvp;

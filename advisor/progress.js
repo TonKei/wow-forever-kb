@@ -80,6 +80,27 @@
       return out.sort((a, b) => b.per - a.per);
     }
 
+    // ---- rotations
+    /* The guide's priority lists for a spec, cut down to what the character can cast.
+       Without a spell export the trainer levels decide, and talents stay out. */
+    function rotation(char, spec, known) {
+      const guide = data.spells.rotations.guides[char.cls][spec], needs = data.spells.rotations.needs[char.cls];
+      const have = new Map(); for (const s of known || []) if (!have.has(s.n) || s.r > have.get(s.n).r) have.set(s.n, s);
+      const can = (n) => n === 'Shoot' || (known ? have.has(n) : needs[n][1] > 0 && needs[n][1] <= char.level);
+      const later = new Map(), talents = new Map();
+      const cut = (list) => (list || []).filter((e) => {
+        if (e.u && can(e.u)) return false;
+        if (can(e.s)) return true;
+        const [id, level] = needs[e.s], s = { n: e.s, id, r: 0, level, w: e.w };
+        if (!level) talents.set(e.s, talents.get(e.s) || s); else later.set(e.s, later.get(e.s) || s);
+        return false;
+      }).map((e) => ({ n: e.s, w: e.w, own: !!e.own, id: have.get(e.s)?.id || needs[e.s][0], r: have.get(e.s)?.r || 0 }));
+      const out = { before: cut(guide.before), single: cut(guide.single), multi: cut(guide.multi), heal: cut(guide.heal) };
+      const soon = [...later.values()].sort((a, b) => a.level - b.level);
+      return { ...out, heals: !!guide.heal, note: guide.note || '', src: guide.src, date: guide.date,
+        train: soon.filter((s) => s.level <= char.level), later: soon.filter((s) => s.level > char.level).slice(0, 4), talents: [...talents.values()] };
+    }
+
     // ---- professions
     /* The chance of a skill point: orange always, then yellow and green. The last two are estimates. */
     const chance = (r, skill) => skill >= r.g ? 0 : skill < r.y ? 1 : skill < (r.y + r.g) / 2 ? 0.75 : 0.25;
@@ -197,7 +218,7 @@
       return out;
     }
 
-    return { spells, heals, profession, professionsOf, items, profs, chance, worth };
+    return { spells, heals, rotation, profession, professionsOf, items, profs, chance, worth };
   }
 
   const api = { parseRecipes, parseSpells, healOf, createProgress };

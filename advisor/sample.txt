@@ -102,6 +102,7 @@ Brannoc - level 24 Dwarf Warrior (Alliance)
 - Shield Bash [Rank 1, spell 72]
 - Shield Block [spell 2565]
 - Slam [Rank 1, spell 1240193]
+- Sunder Armor [Rank 1, spell 7386]
 - Tactical Mastery [spell 1310185]
 - Thunder Clap [Rank 2, spell 8198]
 - Victory Rush [spell 402927]

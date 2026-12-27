@@ -334,7 +334,36 @@ def make_spells(trainers, info):
         for i, s in sorted(info.items()):
             if s["n"] in names and FAMILIES.get(s["f"]) == cls and "h" in s and s["r"] and (i in count or s["r"] == 1):
                 heals.setdefault(cls, {}).setdefault(s["n"], {}).setdefault(s["r"], [i] + s["h"])
-    return {"classes": classes, "heals": heals}
+    return {"classes": classes, "heals": heals, "rotations": make_rotations(info, classes)}
+
+
+def make_rotations(info, classes):
+    """rotations.json plus, per class, {spell: [id, level]}. The level is 0 if no trainer teaches it (a talent)."""
+    with open(os.path.join(HERE, "rotations.json"), encoding="utf-8") as f:
+        guides = json.load(f)
+    # not from a trainer, but not talents either: class quests, and what comes with a form
+    quest = {"Bear Form": 10, "Maul": 10, "Cat Form": 20, "Claw": 20, "Prowl": 20, "Rip": 20, "Sunder Armor": 10, "Searing Totem": 10}
+    start = {(FAMILIES.get(s["f"]), s["n"]): i for i, s in info.items() if s["r"] == 1 and s["l"] == 1}  # known from level 1
+    needs = {}
+    for cls, specs in guides.items():
+        steps = [s for spec in specs.values() for part in spec.values() if isinstance(part, list) for s in part]
+        table = needs[cls] = {}
+        for name in sorted({s["s"] for s in steps} | {s["u"] for s in steps if "u" in s}):
+            taught = [s for s in classes[cls]["spells"] if s[1] == name]
+            open_to_all = [s for s in taught if not s[5]]
+            if name == "Shoot":
+                table[name] = [5019, 1]
+            elif open_to_all:
+                first = min(open_to_all, key=lambda s: s[3])
+                table[name] = [first[0], first[3]]
+            elif (cls, name) in start:
+                table[name] = [start[cls, name], 1]
+            else:
+                ids = [s[0] for s in taught] or [i for i, s in sorted(info.items()) if s["n"] == name and FAMILIES.get(s["f"]) == cls]
+                if not ids:
+                    raise SystemExit(f"rotations.json: {cls} has no spell called {name}")
+                table[name] = [ids[0], quest.get(name, 0)]
+    return {"guides": guides, "needs": needs}
 
 
 def make_nodes(src):
